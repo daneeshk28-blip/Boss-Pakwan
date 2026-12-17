@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boss Pakwan House</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="bgl"></div>
+<header><div class="strip"><span class="tl2">&#x1F3A8; Theme</span><span class="th" id="th"></span><span class="sp"></span><span class="srv" id="srv"></span><span class="us" id="usr"></span><span class="bw"><button class="bellb" id="bellb" onclick="$('bp').classList.toggle('on')">&#x1F514;</button><div class="bp" id="bp"></div></span></div>
+<div class="top"><img class="logo" id="hl" alt="Logo"><h1>Boss Pakwan House<span class="tag3">&#10022; We Sell Flavours &#10022;</span></h1></div>
+<button id="mbtn" onclick="this.parentNode.classList.toggle('nv')">&#9776; Menu</button>
+<div class="navbar"><div class="navin" id="nav"></div></div></header>
+<main><div id="view"></div></main>
+<button id="fab" onclick="S.copen=!S.copen;render()">&#x1F6D2; Cart <span id="fabn">0</span></button>
+<div class="ov" id="ov"><div id="md"></div></div>
+<div class="ov on" id="lgn" style="z-index:100;align-items:flex-start;background:var(--bg)"><div class="ed"><img id="ll" alt=""><h2 style="font-family:Georgia,serif;margin:8px 0 0">Boss Pakwan House</h2><div class="tag2">&#10022; We Sell Flavours &#10022;</div><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" onclick="login()">&#x1F512; Login</button><small style="color:var(--mut);display:block;margin-top:10px">Demo: admin / admin123 &nbsp;&middot;&nbsp; operator / op123</small></div></div>
+<script src="./html2canvas.min.js" defer></script>
+<script src="./jspdf.umd.min.js" defer></script>
+<script src="./app.js" defer></script>
+</body>
+</html>
