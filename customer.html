@@ -258,13 +258,31 @@ function openForm(err){
   <button class="btn" onclick="submitForm()">Create Quotation</button>
   <button class="btn o" onclick="openCart()">← Back to Cart</button>`,"form");
 }
-function submitForm(){
+let submittingQuote=false,savedOrderId=null;
+async function submitForm(){
+  if(submittingQuote)return;
   cust.n=$("cname").value.trim();cust.ph=$("cp").value.trim();cust.ad=$("ca").value.trim();
   const err={},digits=cust.ph.replace(/\D/g,"");
   if(!cust.ph)err.ph="Contact number is required";else if(digits.length<10||digits.length>13)err.ph="Enter a valid number (e.g. 0300-1234567)";
   if(!cust.ad)err.ad="Address is required";else if(cust.ad.length<6)err.ad="Enter the complete address";
   if(err.ph||err.ad)return openForm(err);
-  openQuote();
+  if(!lines().length)return toast("Your cart is empty");
+  submittingQuote=true;
+  const btn=$("sh").querySelector('button[onclick="submitForm()"]');
+  if(btn){btn.disabled=true;btn.textContent="Saving..."}
+  try{
+    const payload={customer:cust,items:lines().map(x=>({n:x.n,cat:x.cat,q:x.q})),date:new Date().toISOString().slice(0,10),time:new Date().toTimeString().slice(0,5),quoteNo:qno};
+    const r=await fetch("/api/customer-quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||"Could not save your quotation");
+    savedOrderId=j.id;
+    openQuote();
+    toast("Quotation saved successfully");
+  }catch(e){
+    submittingQuote=false;
+    if(btn){btn.disabled=false;btn.textContent="Create Quotation"}
+    toast(e.message||"Could not save quotation. Please try again.");
+  }
 }
 const FOOT=`For Booking &amp; Contact: 0311-2114142<br>Plot # G-36/11, near Arif Autos, Liaquat Square, Malir Town, Karachi, Pakistan`;
 const qno=(()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return"Q-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+Math.floor(1000+Math.random()*9000)})();
@@ -273,7 +291,7 @@ function paper(){
   const l=lines();
   return`<div class="paper"><div class="hd"><img src="${logo}" alt=""><h3>Boss Pakwan House</h3><div class="tg">✦ We Sell Flavours ✦</div></div>
   <div class="ttl">QUOTATION</div>
-  <div class="meta"><span>No: ${qno}</span><span>${ds}</span></div>
+  <div class="meta"><span>No: ${qno}${savedOrderId?" · Order #"+savedOrderId:""}</span><span>${ds}</span></div>
   <div class="cu">${cust.n?`Name: <b>${E(cust.n)}</b><br>`:""}Phone: ${E(cust.ph)}<br>Address: ${E(cust.ad)}</div>
   <table><tr><th>#</th><th>Item</th><th class="rt">Rate</th><th class="rt">Qty</th><th class="rt">Amount</th></tr>
   ${l.map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.n)}</td><td class="rt">${money(x.p)}</td><td class="rt">${x.q} ${E(x.u)}</td><td class="rt"><b>${money(x.t)}</b></td></tr>`).join("")}</table>
