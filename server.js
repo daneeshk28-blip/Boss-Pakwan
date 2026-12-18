@@ -68,6 +68,51 @@ loadCloud().then(() => {
       }));
     }
     if (u.startsWith("/data/") || u.startsWith("/data")) return send(r, 403, "Forbidden", "text/plain");
+    if (u === "/api/customer-quote" && q.method === "POST") {
+      const chunks = [];
+      q.on("data", c => { if (chunks.reduce((n,x)=>n+x.length,0) < 1000000) chunks.push(c); });
+      q.on("end", async () => {
+        try {
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          const customer = body.customer || {};
+          const name = String(customer.n || "Website Customer").trim().slice(0, 100);
+          const phone = String(customer.ph || "").trim().slice(0, 30);
+          const address = String(customer.ad || "").trim().slice(0, 500);
+          const digits = phone.replace(/\D/g, "");
+          if (digits.length < 10 || digits.length > 13 || address.length < 6)
+            return send(r, 400, JSON.stringify({ ok:false, error:"Valid phone number and address are required" }));
+          const menu = (db.state && db.state.menu) || {};
+          const submitted = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
+          if (!submitted.length) return send(r, 400, JSON.stringify({ ok:false, error:"Quotation has no items" }));
+          const items = [];
+          for (const item of submitted) {
+            const category = String(item.cat || "").slice(0, 100);
+            const itemName = String(item.n || "").slice(0, 150);
+            const found = (menu[category] || []).find(m => m.n === itemName);
+            const qty = Number(item.q);
+            if (!found || !Number.isFinite(qty) || qty <= 0 || qty > 100000)
+              return send(r, 400, JSON.stringify({ ok:false, error:"One or more menu items are no longer available. Refresh the page and try again." }));
+            items.push({ n:found.n, u:found.u || "Kg", p:Number(found.p) || 0, q:Math.round(qty*100)/100 });
+          }
+          db.state = db.state || {};
+          db.state.orders = Array.isArray(db.state.orders) ? db.state.orders : [];
+          const maxId = db.state.orders.reduce((m,o)=>Math.max(m,Number(o.id)||0),0);
+          const id = Math.max(Number(db.state.n)||1, maxId+1);
+          db.state.n = id + 1;
+          const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0,10);
+          const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(body.time || "") ? body.time : "12:00";
+          db.state.orders.push({ id, cust:name, ph:phone, addr:address, nb:"", per:"", disc:0, date, tm:time, st:"quote", pays:[], items, source:"customer-website", quoteNo:String(body.quoteNo||"").slice(0,50) });
+          db.v = (Number(db.v)||0) + 1;
+          await persist();
+          console.log("Customer quotation saved as Admin order #"+id);
+          send(r, 200, JSON.stringify({ ok:true, id, v:db.v }));
+        } catch (e) {
+          console.error("Customer quotation save failed:", e.message);
+          send(r, 400, JSON.stringify({ ok:false, error:"Quotation could not be saved. Please try again." }));
+        }
+      });
+      return;
+    }
     if (u === "/api/state") {
       if (q.method === "GET") return send(r, 200, JSON.stringify(db));
       if (q.method === "POST") {
