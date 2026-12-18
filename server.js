@@ -11,19 +11,31 @@ let db = { v: 0, state: null };
 try { db = JSON.parse(fs.readFileSync(DB, "utf8")); } catch (e) {}
 
 async function loadCloud() {
-  if (BIN_ID && API_KEY) {
-    try {
-      const res = await fetch(`${BIN_URL}/latest`, { headers: { "X-Master-Key": API_KEY } });
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.record) {
-          db = typeof json.record.v === "number" ? json.record : { v: 1, state: json.record };
-          fs.writeFileSync(DB, JSON.stringify(db));
-          console.log("Cloud data loaded! Version:", db.v);
-        }
-      }
-    } catch (e) { console.error("Cloud load failed:", e.message); }
+  if (!BIN_ID || !API_KEY) {
+    throw new Error("JSONBin credentials are missing; refusing to start with a local/stale database.");
   }
+
+  const res = await fetch(`${BIN_URL}/latest`, { headers: { "X-Master-Key": API_KEY } });
+  if (!res.ok) {
+    throw new Error("JSONBin load failed (HTTP " + res.status + "). Refusing to start with local/stale data.");
+  }
+
+  const json = await res.json();
+  if (!json || !json.record || typeof json.record !== "object") {
+    throw new Error("JSONBin returned no valid record. Refusing to start with local/stale data.");
+  }
+
+  const cloudDb = typeof json.record.v === "number"
+    ? json.record
+    : { v: 1, state: json.record };
+  if (!cloudDb.state || typeof cloudDb.state !== "object" || Array.isArray(cloudDb.state)) {
+    throw new Error("JSONBin record has no valid state object. Refusing to start.");
+  }
+
+  db = cloudDb;
+  fs.writeFileSync(DB + ".tmp", JSON.stringify(db));
+  fs.renameSync(DB + ".tmp", DB);
+  console.log("Cloud data loaded! Version:", db.v);
 }
 
 async function persist() {
@@ -168,4 +180,7 @@ loadCloud().then(() => {
   }).listen(PORT, "0.0.0.0", () => {
     console.log("\n Boss Pakwan House is running on port " + PORT + "\n");
   });
+}).catch(e => {
+  console.error("FATAL: Cloud database could not be loaded:", e.message);
+  process.exit(1);
 });
