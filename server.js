@@ -4,7 +4,9 @@ const PORT = process.env.PORT || 3000, DIR = __dirname, DB = path.join(DIR, "dat
 
 const BIN_ID = process.env.BIN_ID || "";
 const API_KEY = process.env.API_KEY || "";
+const BACKUP_BIN_ID = process.env.BACKUP_BIN_ID || "";
 const BIN_URL = ["https://api", "jsonbin", "io/v3/b/"].join(".") + BIN_ID;
+const BACKUP_BIN_URL = BACKUP_BIN_ID ? ["https://api", "jsonbin", "io/v3/b/"].join(".") + BACKUP_BIN_ID : "";
 
 fs.mkdirSync(path.dirname(DB), { recursive: true });
 let db = { v: 0, state: null };
@@ -50,6 +52,30 @@ async function persist() {
     throw new Error("JSONBin credentials are missing; refusing to report a cloud save.");
   }
 
+  // Optional durable cloud snapshot: save the last confirmed database before replacing the live bin.
+  // Configure BACKUP_BIN_ID as a separate JSONBin bin to enable this protection.
+  if (BACKUP_BIN_ID) {
+    if (!fs.existsSync(DB)) throw new Error("No confirmed local database is available for cloud backup.");
+    const previous = JSON.parse(fs.readFileSync(DB, "utf8"));
+    const backupPayload = {
+      backupAt: new Date().toISOString(),
+      sourceVersion: Number(previous.v) || 0,
+      database: previous
+    };
+    const backupRes = await fetch(BACKUP_BIN_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
+      body: JSON.stringify(backupPayload)
+    });
+    const backupText = await backupRes.text();
+    if (!backupRes.ok) {
+      throw new Error("Cloud backup failed (HTTP " + backupRes.status + "): " + backupText.slice(0, 300));
+    }
+    console.log("Cloud backup confirmed for database version:", backupPayload.sourceVersion);
+  } else {
+    console.warn("BACKUP_BIN_ID is not configured; only the temporary local backup is available.");
+  }
+
   const payload = JSON.stringify(db);
   const res = await fetch(BIN_URL, {
     method: "PUT",
@@ -78,6 +104,15 @@ loadCloud().then(() => {
   http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split("?")[0]);
     if (u === "/api/v") return send(r, 200, JSON.stringify({ v: db.v }));
+    if (u === "/api/backup" && q.method === "GET") {
+      const filename = "BPH-Live-Backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      r.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="' + filename + '"',
+        "Cache-Control": "no-store"
+      });
+      return r.end(JSON.stringify(db, null, 2));
+    }
     if (u === "/api/menu") {
       const st = db.state || {};
       return send(r, 200, JSON.stringify({
