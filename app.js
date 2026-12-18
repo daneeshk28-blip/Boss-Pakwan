@@ -42,7 +42,7 @@ function theme(){S.theme?document.documentElement.dataset.theme=S.theme:delete d
 function applyLook(){document.documentElement.style.setProperty("--cs",S.cs+"px");const b=$("bgl");b.style.backgroundImage=S.bg?`url(${S.bg})`:"none";b.style.opacity=S.bgo;$("hl").src=lg();$("ll").src=lg()}
 function login(){const u=S.users.find(x=>x.u==$("lu").value.trim()&&x.p==$("lp").value);if(!u)return toast("Wrong username or password");S.me=u.u;L("Login","User: "+u.u,"","");S.tab="menu";$("lp").value="";save();render()}
 function logout(){L("Logout","User: "+S.me,"","");S.me="";save();render()}
-function render(){const __scrollY=window.scrollY,__scrollX=window.scrollX,__catScroll=document.querySelector('#cats')?.scrollLeft||0;
+function render(){const __main=document.querySelector("main"),__mainTop=__main?.scrollTop||0,__scrollY=window.scrollY,__scrollX=window.scrollX,__catScroll=document.querySelector("#cats")?.scrollLeft||0;
 const u=user();$("lgn").classList.toggle("on",!u);applyLook();if(!u){$("view").innerHTML="";return}
 const ad=isAdm();if(S.tab=="admin"&&!ad)S.tab="menu";
 const by=s=>S.orders.filter(o=>o.st==s),q=by("quote"),c=by("conf"),d=by("done"),pe=S.orders.filter(o=>o.st!="quote"&&bal(o)>0);
@@ -55,7 +55,7 @@ $("bellb").innerHTML="\u{1F514}"+(al.length?`<i>${al.length}</i>`:"");$("bellb")
 $("bp").innerHTML=`<h4>\u{1F514} Reminders</h4>`+(al.length?al.map(o=>{const t=tagOf(o);return`<div class="n ${t[0]}" onclick="go('conf');$('bp').classList.remove('on')"><b>${t[1]} \u{B7} ${fT(o.tm)}</b><small>${E(o.cust)} \u{B7} ${money(net(o))}</small></div>`}).join(""):'<div class="empty">No reminders</div>');
 const T=S.tab;
 $("view").innerHTML=T=="menu"?menuHTML():T=="inv"?invHTML():T=="stock"?stockHTML():T=="admin"?adminHTML():T=="rep"?repHTML():listPage(T);
-$("fabn").textContent=S.cart.reduce((a,x)=>a+x.q,0);$("fab").style.display=T=="menu"&&ad?"":"none";fitCats();requestAnimationFrame(()=>{window.scrollTo(__scrollX,__scrollY);const __c=document.querySelector("#cats");if(__c)__c.scrollLeft=__catScroll})}
+$("fabn").textContent=S.cart.reduce((a,x)=>a+x.q,0);$("fab").style.display=T=="menu"&&ad?"":"none";fitCats();requestAnimationFrame(()=>{if(__main)__main.scrollTop=__mainTop;window.scrollTo(__scrollX,__scrollY);const __c=document.querySelector("#cats");if(__c)__c.scrollLeft=__catScroll})}
 const NM={quote:"Quotations",conf:"Confirmed Orders",done:"Completed Orders",pend:"Pending Payments"};
 function getList(tab){let l=S.orders.filter(o=>tab=="pend"?o.st!="quote"&&bal(o)>0:o.st==tab);const f=S.flt;if(f.m=="today")l=l.filter(o=>o.date==iso(0));else if(f.m=="tom")l=l.filter(o=>o.date==iso(1));else if(f.m=="date"&&f.d)l=l.filter(o=>o.date==f.d);const k=o=>o.date+" "+(o.tm||"00:00");return l.sort((a,b)=>(k(a)<k(b)?-1:k(a)>k(b)?1:0)*(f.dir=="desc"?-1:1))}
 const lbl=()=>{const f=S.flt;return f.m=="today"?"Today ("+fD(iso(0))+")":f.m=="tom"?"Tomorrow ("+fD(iso(1))+")":f.m=="date"&&f.d?fD(f.d):"All days"};
