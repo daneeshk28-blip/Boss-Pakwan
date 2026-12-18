@@ -218,7 +218,7 @@ let spy=0;
 addEventListener("scroll",()=>{
   if(spy)return;spy=requestAnimationFrame(()=>{spy=0;
     let cur=0;CATS.forEach((c,i)=>{const s=$("sec"+i);if(s&&s.getBoundingClientRect().top<=170)cur=i});
-    if(CATS[cur]&&CATS[cur]!=cat){cat=CATS[cur];document.querySelectorAll(".ci").forEach((b,i)=>b.classList.toggle("on",i==cur));$("curc").textContent=cat;const a=document.querySelector(".ci.on");if(a)a.scrollIntoView({inline:"center",block:"nearest"})}
+    if(CATS[cur]&&CATS[cur]!=cat){cat=CATS[cur];document.querySelectorAll(".ci").forEach((b,i)=>b.classList.toggle("on",i==cur));$("curc").textContent=cat;const a=document.querySelector(".ci.on"),strip=$("cats");if(a&&strip){const r=a.getBoundingClientRect(),sr=strip.getBoundingClientRect();strip.scrollTo({left:strip.scrollLeft+r.left-sr.left-(strip.clientWidth-r.width)/2,behavior:"smooth"})}}
   })},{passive:true});
 function setQ(id,v){
   v=Math.round(parseFloat(v)*100)/100;
