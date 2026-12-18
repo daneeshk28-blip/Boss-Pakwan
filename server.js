@@ -4,7 +4,8 @@ const PORT = process.env.PORT || 3000, DIR = __dirname, DB = path.join(DIR, "dat
 
 const BIN_ID = process.env.BIN_ID || "";
 const API_KEY = process.env.API_KEY || "";
-const BIN_URL = "https://jsonbin.io" + BIN_ID;
+const BIN_URL = ["https://api", "jsonbin", "io/v3/b/"].join(".") + BIN_ID;
+
 
 
 fs.mkdirSync(path.dirname(DB), { recursive: true });
