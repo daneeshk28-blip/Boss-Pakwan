@@ -158,9 +158,15 @@ loadCloud().then(() => {
           const maxId = db.state.orders.reduce((m,o)=>Math.max(m,Number(o.id)||0),0);
           const id = Math.max(Number(db.state.n)||1, maxId+1);
           db.state.n = id + 1;
-          const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date || "") ? body.date : new Date().toISOString().slice(0,10);
-          const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(body.time || "") ? body.time : "12:00";
-          db.state.orders.push({ id, cust:name, ph:phone, addr:address, nb:"", per:"", disc:0, date, tm:time, st:"quote", pays:[], items, source:"customer-website", quoteNo:String(body.quoteNo||"").slice(0,50) });
+          const date = String(body.eventDate || "").trim();
+          const time = String(body.eventTime || "").trim();
+          const personsRaw = String(body.persons == null ? "" : body.persons).trim();
+          const persons = personsRaw ? Number(personsRaw) : "";
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+            return send(r, 400, JSON.stringify({ ok:false, error:"Event date and event time are required" }));
+          if (personsRaw && (!Number.isInteger(persons) || persons < 1 || persons > 10000))
+            return send(r, 400, JSON.stringify({ ok:false, error:"Person No. must be a whole number between 1 and 10000" }));
+          db.state.orders.push({ id, cust:name, ph:phone, addr:address, nb:"", per:persons, disc:0, date, tm:time, st:"quote", pays:[], items, source:"customer-website", quoteNo:String(body.quoteNo||"").slice(0,50) });
           db.v = (Number(db.v)||0) + 1;
           await persist();
           console.log("Customer quotation saved as Admin order #"+id);
