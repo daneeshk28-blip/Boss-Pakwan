@@ -186,7 +186,33 @@ function setCatBg(k,u){if(ro())return;if(u)S.catBg[k]=u;else delete S.catBg[k];L
 const icRow=(k,l)=>`<div class="ai"><div class="th2" style="width:44px;height:44px;border-radius:50%;background:#92202f ${S.icons[k]?`url(${S.icons[k]}) center/60% no-repeat`:""}"></div><b>${l}</b><label class="sm g">Upload / Change<input type="file" accept="image/*" hidden onchange="pic(this.files[0],u=>setIc('${k}',u),120,.9,'image/png')"></label>${S.icons[k]?`<button class="sm o" onclick="setIc('${k}','')">Default</button>`:""}</div>`;
 function setIc(k,u){if(ro())return;if(u)S.icons[k]=u;else delete S.icons[k];L("Page icon","Settings: "+k,"",u?"new icon":"default");save();render()}
 function iconPanel(){return`<div class="pnl"><h3>\u{1F3AF} Customer Page Icons</h3>${icRow("search","Search icon")}${icRow("cart","Cart icon")}<small style="display:block;color:var(--mut);margin-top:6px">Use a simple white or transparent PNG icon.</small></div>`}
-function pic(f,cb,mx,ql,ty){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,mx/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(ty||"image/jpeg",ql||.75))};im.src=r.result};r.readAsDataURL(f)}
+function pic(f,cb,mx,ql,ty){
+  if(!f)return;
+  const reader=new FileReader();
+  reader.onerror=()=>toast("Image read nahi ho saki. Dobara try karein.");
+  reader.onload=()=>{
+    const im=new Image();
+    im.onerror=()=>toast("Image file valid nahi hai.");
+    im.onload=async()=>{
+      try{
+        const canvas=document.createElement("canvas"),scale=Math.min(1,mx/Math.max(im.width,im.height));
+        canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));
+        canvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);
+        const image=canvas.toDataURL(ty||"image/jpeg",ql||.75);
+        const response=await fetch("/api/upload-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok||!result.ok||!result.url)throw new Error(result.error||"Cloudinary upload failed");
+        cb(result.url);
+        toast("Image Cloudinary par upload ho gayi.");
+      }catch(error){
+        console.error("Image upload failed:",error);
+        toast(error.message||"Image cloud par upload nahi hui. Dobara try karein.");
+      }
+    };
+    im.src=reader.result;
+  };
+  reader.readAsDataURL(f);
+}
 function addI(kd){if(ro())return;const n=$("in").value.trim();if(!n)return;const mn=kd=="menu",v=+$("ip").value||0,m={n,e:$("ie").value||(mn?"\u{1F37D}\u{FE0F}":"\u{1F4E6}"),u:$("iu").value,img:""};m[mn?"p":"s"]=v;const k=$("ic").value;
 const fin=()=>{S[kd][k].push(m);L("Item add",(mn?"Menu: ":"Inventory: ")+k+" / "+n,"",v+" "+m.u);save();render()};const f=$("ii").files[0];f?pic(f,u=>{m.img=u;fin()},360):fin()}
 function usersHTML(){return`<div class="pnl"><h3>\u{1F465} Users</h3>${S.users.map((u,i)=>`<div class="ai"><b>${E(u.u)}</b><select onchange="setRole(${i},this.value)"><option ${u.role=="admin"?"selected":""} value="admin">Admin</option><option ${u.role=="operator"?"selected":""} value="operator">Operator</option></select><input id="pw${i}" placeholder="New password" style="width:130px"><button class="sm g" onclick="setPw(${i})">Password Change</button>${u.u==S.me?"":`<button class="sm" onclick="delUser(${i})">\u{1F5D1}</button>`}</div>`).join("")}</div>
