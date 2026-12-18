@@ -34,19 +34,19 @@ async function persist() {
     fs.copyFileSync(DB, backup);
   }
 
+  if (!BIN_ID || !API_KEY) {
+    throw new Error("JSONBin credentials are missing; refusing to report a cloud save.");
+  }
+
   const payload = JSON.stringify(db);
-  if (BIN_ID && API_KEY) {
-    const res = await fetch(BIN_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
-      body: payload
-    });
-    const responseText = await res.text();
-    if (!res.ok) {
-      throw new Error("JSONBin save failed (HTTP " + res.status + "): " + responseText.slice(0, 300));
-    }
-  } else {
-    console.warn("JSONBin credentials are missing; database is being saved locally only.");
+  const res = await fetch(BIN_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
+    body: payload
+  });
+  const responseText = await res.text();
+  if (!res.ok) {
+    throw new Error("JSONBin save failed (HTTP " + res.status + "): " + responseText.slice(0, 300));
   }
 
   // Update the local file only after the cloud write has been confirmed.
