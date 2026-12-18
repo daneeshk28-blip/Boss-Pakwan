@@ -231,7 +231,32 @@ function togV(i,n,on){if(ro())return;const x=S.vendors[i],o=(x.items||[]).join("
 function venDel(i){if(ro())return;const x=S.vendors[i];ask(`Delete vendor <b>${E(x.n)}</b>?`,()=>{L("Vendor delete","Vendor: "+x.n,x.items.join(", "),"");S.vendors.splice(i,1);save();render()})}
 function clearDemo(){if(ro())return;ask("Delete ALL orders, stock log, vendors and change logs? Menu, inventory items and users stay.",()=>{S.orders=[];S.invlog=[];S.vendors=[];S.logs=[];S.n=1;L("Data reset","All demo data","cleared","");save();render()})}
 async function initSrv(){try{const r=await fetch("api/state",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();SRV=true;SV=j.v;if(j.state){SH.forEach(k=>{if(j.state[k]!==undefined)S[k]=j.state[k]});try{localStorage.setItem("bph2",JSON.stringify(S))}catch(e){}}else push();render();setInterval(poll,5000)}catch(e){SRV=false;render()}}
-async function push(){try{const r=await fetch("api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:shared()})});const j=await r.json();SV=j.v;dirty=false}catch(e){toast("Server not reachable \u{2014} changes kept on this device only")}}
+let pushRunning=false,pushAgain=false;
+async function push(){
+  if(pushRunning){pushAgain=true;return}
+  pushRunning=true;
+  try{
+    do{
+      pushAgain=false;
+      const snapshot=JSON.stringify(shared());
+      const expectedVersion=SV;
+      const r=await fetch("api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:JSON.parse(snapshot),expectedVersion})});
+      let j={};try{j=await r.json()}catch(e){}
+      if(r.status===409){
+        dirty=true;
+        toast("Database kisi aur device par update hui hai. Aapki changes overwrite nahi ki gayin; page refresh karke dobara try karein.");
+        break;
+      }
+      if(!r.ok||j.ok!==true||typeof j.v!=="number")throw new Error(j.error||"Save failed");
+      SV=j.v;
+      if(JSON.stringify(shared())===snapshot){dirty=false}
+      else{dirty=true;pushAgain=true}
+    }while(pushAgain);
+  }catch(e){
+    dirty=true;
+    toast("Cloud save nahi hua. Aapki changes is device par hain; refresh na karein.");
+  }finally{pushRunning=false}
+}
 let __lastScrollAt=0;window.addEventListener("scroll",()=>{__lastScrollAt=Date.now()},true);
 async function poll(){if(Date.now()-__lastScrollAt<2500||dirty||document.querySelector(".ov.on")||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||""))return;try{const j=await(await fetch("api/v",{cache:"no-store"})).json();if(j.v!=SV){const r=await(await fetch("api/state",{cache:"no-store"})).json();SV=r.v;SH.forEach(k=>{if(r.state&&r.state[k]!==undefined)S[k]=r.state[k]});render()}}catch(e){}}
 
