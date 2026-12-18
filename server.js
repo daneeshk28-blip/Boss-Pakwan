@@ -27,21 +27,31 @@ async function loadCloud() {
 }
 
 async function persist() {
-  const day = new Date().toISOString().slice(0, 10);
-  const bk = path.join(path.dirname(DB), "backup-" + day + ".json");
-  fs.writeFileSync(DB + ".tmp", JSON.stringify(db));
-  fs.renameSync(DB + ".tmp", DB);
-  fs.copyFileSync(DB, bk);
-
-  if (BIN_ID && API_KEY) {
-    try {
-      await fetch(BIN_URL, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
-        body: JSON.stringify(db)
-      });
-    } catch (e) { console.error("Cloud save failed:", e.message); }
+  // Preserve the last locally confirmed database before attempting a new cloud write.
+  if (fs.existsSync(DB)) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const backup = path.join(path.dirname(DB), "backup-" + stamp + ".json");
+    fs.copyFileSync(DB, backup);
   }
+
+  const payload = JSON.stringify(db);
+  if (BIN_ID && API_KEY) {
+    const res = await fetch(BIN_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Master-Key": API_KEY },
+      body: payload
+    });
+    const responseText = await res.text();
+    if (!res.ok) {
+      throw new Error("JSONBin save failed (HTTP " + res.status + "): " + responseText.slice(0, 300));
+    }
+  } else {
+    console.warn("JSONBin credentials are missing; database is being saved locally only.");
+  }
+
+  // Update the local file only after the cloud write has been confirmed.
+  fs.writeFileSync(DB + ".tmp", payload);
+  fs.renameSync(DB + ".tmp", DB);
 }
 
 const types = {
@@ -72,6 +82,7 @@ loadCloud().then(() => {
       const chunks = [];
       q.on("data", c => { if (chunks.reduce((n,x)=>n+x.length,0) < 1000000) chunks.push(c); });
       q.on("end", async () => {
+        let previousDb = null;
         try {
           const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
           const customer = body.customer || {};
@@ -94,6 +105,7 @@ loadCloud().then(() => {
               return send(r, 400, JSON.stringify({ ok:false, error:"One or more menu items are no longer available. Refresh the page and try again." }));
             items.push({ n:found.n, u:found.u || "Kg", p:Number(found.p) || 0, q:Math.round(qty*100)/100 });
           }
+          previousDb = JSON.parse(JSON.stringify(db));
           db.state = db.state || {};
           db.state.orders = Array.isArray(db.state.orders) ? db.state.orders : [];
           const maxId = db.state.orders.reduce((m,o)=>Math.max(m,Number(o.id)||0),0);
@@ -107,8 +119,9 @@ loadCloud().then(() => {
           console.log("Customer quotation saved as Admin order #"+id);
           send(r, 200, JSON.stringify({ ok:true, id, v:db.v }));
         } catch (e) {
+          if (previousDb) db = previousDb;
           console.error("Customer quotation save failed:", e.message);
-          send(r, 400, JSON.stringify({ ok:false, error:"Quotation could not be saved. Please try again." }));
+          send(r, 502, JSON.stringify({ ok:false, error:"Quotation could not be saved to the cloud. Please try again." }));
         }
       });
       return;
@@ -119,12 +132,31 @@ loadCloud().then(() => {
         const b = [];
         q.on("data", c => b.push(c));
         q.on("end", async () => {
+          let previousDb = null;
           try {
-            const j = JSON.parse(Buffer.concat(b));
-            db = { v: db.v + 1, state: j.state };
-            await persist();
-            send(r, 200, JSON.stringify({ v: db.v }));
-          } catch (e) { send(r, 400, '{"error":"bad request"}'); }
+            const j = JSON.parse(Buffer.concat(b).toString("utf8"));
+            if (!j || !j.state || typeof j.state !== "object") {
+              return send(r, 400, JSON.stringify({ error: "invalid state" }));
+            }
+            const expectedVersion = Number(j.expectedVersion);
+            if (!Number.isInteger(expectedVersion) || expectedVersion !== Number(db.v || 0)) {
+              return send(r, 409, JSON.stringify({ error: "version_conflict", currentVersion: db.v }));
+            }
+
+            previousDb = db;
+            db = { v: Number(db.v || 0) + 1, state: j.state };
+            try {
+              await persist();
+            } catch (e) {
+              db = previousDb;
+              console.error("Database cloud save failed:", e.message);
+              return send(r, 502, JSON.stringify({ error: "cloud_save_failed", message: "Cloud save failed. Existing database was kept." }));
+            }
+            send(r, 200, JSON.stringify({ ok: true, v: db.v }));
+          } catch (e) {
+            if (previousDb) db = previousDb;
+            send(r, 400, JSON.stringify({ error: "bad request" }));
+          }
         });
         return;
       }
