@@ -1,5 +1,5 @@
 // Boss Pakwan House - Cloud-Synced Server (Customer at / & Admin at /admin)
-const http = require("http"), fs = require("fs"), path = require("path");
+const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const PORT = process.env.PORT || 3000, DIR = __dirname, DB = path.join(DIR, "data", "db.json");
 
 const BIN_ID = process.env.BIN_ID || "";
@@ -169,6 +169,48 @@ loadCloud().then(() => {
           if (previousDb) db = previousDb;
           console.error("Customer quotation save failed:", e.message);
           send(r, 502, JSON.stringify({ ok:false, error:"Quotation could not be saved to the cloud. Please try again." }));
+        }
+      });
+      return;
+    }
+    if (u === "/api/upload-image" && q.method === "POST") {
+      const cloudName = process.env.CLOUDINARY_CLOUD_NAME || "";
+      const apiKey = process.env.CLOUDINARY_API_KEY || "";
+      const apiSecret = process.env.CLOUDINARY_API_SECRET || "";
+      if (!cloudName || !apiKey || !apiSecret)
+        return send(r, 503, JSON.stringify({ ok:false, error:"Cloudinary credentials are not configured on the server." }));
+      const chunks = [];
+      let received = 0;
+      q.on("data", c => {
+        received += c.length;
+        if (received <= 1500000) chunks.push(c);
+      });
+      q.on("end", async () => {
+        try {
+          if (received > 1500000) return send(r, 413, JSON.stringify({ ok:false, error:"Image is too large after compression. Please choose a smaller image." }));
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+          const dataUrl = String(body.image || "");
+          if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl))
+            return send(r, 400, JSON.stringify({ ok:false, error:"Invalid image format. Use JPG, PNG or WEBP." }));
+          const timestamp = Math.floor(Date.now() / 1000).toString();
+          const paramsToSign = "folder=bph-menu&timestamp=" + timestamp;
+          const signature = crypto.createHash("sha1").update(paramsToSign + apiSecret).digest("hex");
+          const form = new FormData();
+          form.set("file", dataUrl);
+          form.set("api_key", apiKey);
+          form.set("timestamp", timestamp);
+          form.set("folder", "bph-menu");
+          form.set("signature", signature);
+          const upload = await fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cloudName) + "/image/upload", { method:"POST", body:form });
+          const result = await upload.json();
+          if (!upload.ok || !result.secure_url) {
+            console.error("Cloudinary upload failed:", result.error && result.error.message || upload.status);
+            return send(r, 502, JSON.stringify({ ok:false, error:"Cloudinary image upload failed. Please check Render credentials and try again." }));
+          }
+          return send(r, 200, JSON.stringify({ ok:true, url:result.secure_url }));
+        } catch (e) {
+          console.error("Image upload error:", e.message);
+          return send(r, 400, JSON.stringify({ ok:false, error:"Image upload request could not be processed." }));
         }
       });
       return;
