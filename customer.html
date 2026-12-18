@@ -174,7 +174,10 @@ async function loadData(){
 }
 function build(d){
   ALL=[];CATS=[];let id=0;
-  for(const c in d.menu){const l=(d.menu[c]||[]).filter(m=>+m.p>0);if(!l.length)continue;CATS.push(c);l.forEach(m=>ALL.push({id:id++,cat:c,n:m.n,e:m.e||"🍽️",u:m.u||"Kg",p:+m.p,img:m.img||""}))}
+  const menuOrder=Object.keys(d.menu||{});
+  const karhaiIndex=menuOrder.indexOf("Karhai"),qormaIndex=menuOrder.indexOf("Qorma");
+  if(karhaiIndex>=0&&qormaIndex>=0&&karhaiIndex>qormaIndex){menuOrder.splice(karhaiIndex,1);menuOrder.splice(menuOrder.indexOf("Qorma"),0,"Karhai")}
+  for(const c of menuOrder){const l=(d.menu[c]||[]).filter(m=>+m.p>0);if(!l.length)continue;CATS.push(c);l.forEach(m=>ALL.push({id:id++,cat:c,n:m.n,e:m.e||"🍽️",u:m.u||"Kg",p:+m.p,img:m.img||""}))}
   cat=CATS[0]||"";logo=d.logo||LOGO;$("logo").src=logo;CATICON=d.catIcons||{};CATBG=d.catBg||{};ICONS=d.icons||{};$("cic").innerHTML=ICONS.cart?`<img src="${ICONS.cart}" alt="">`:CARTSVG;$("sic").innerHTML=ICONS.search?`<img src="${ICONS.search}" alt="">`:SEARCHSVG;initSlider(d.banners);
 }
 function drawCats(){
