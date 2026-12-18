@@ -1,12 +1,10 @@
-// Boss Pakwan House - Cloud-Synced Server (JSONBin.io + Local Fallback)
+// Boss Pakwan House - Cloud-Synced Server (Customer at / & Admin at /admin)
 const http = require("http"), fs = require("fs"), path = require("path");
 const PORT = process.env.PORT || 3000, DIR = __dirname, DB = path.join(DIR, "data", "db.json");
 
 const BIN_ID = process.env.BIN_ID || "";
 const API_KEY = process.env.API_KEY || "";
 const BIN_URL = ["https://api", "jsonbin", "io/v3/b/"].join(".") + BIN_ID;
-
-
 
 fs.mkdirSync(path.dirname(DB), { recursive: true });
 let db = { v: 0, state: null };
@@ -58,6 +56,18 @@ loadCloud().then(() => {
   http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split("?")[0]);
     if (u === "/api/v") return send(r, 200, JSON.stringify({ v: db.v }));
+    if (u === "/api/menu") {
+      const st = db.state || {};
+      return send(r, 200, JSON.stringify({
+        menu: st.menu || null,
+        logo: st.logo || "",
+        catIcons: st.catIcons || {},
+        banners: st.banners || [],
+        icons: st.icons || {},
+        catBg: st.catBg || {}
+      }));
+    }
+    if (u.startsWith("/data/") || u.startsWith("/data")) return send(r, 403, "Forbidden", "text/plain");
     if (u === "/api/state") {
       if (q.method === "GET") return send(r, 200, JSON.stringify(db));
       if (q.method === "POST") {
@@ -74,7 +84,7 @@ loadCloud().then(() => {
         return;
       }
     }
-    const rel = u === "/" ? "index.html" : u.replace(/^\/+/, "");
+    const rel = u === "/" ? "customer.html" : (u === "/admin" || u === "/admin/") ? "index.html" : u.replace(/^\/+/, "");
     const file = path.resolve(DIR, rel);
     if (!file.startsWith(DIR + path.sep)) return send(r, 403, "Forbidden", "text/plain");
     fs.readFile(file, (e, d) => e ? send(r, 404, "Not found", "text/plain") : send(r, 200, d, types[path.extname(file).toLowerCase()] || "application/octet-stream"));
