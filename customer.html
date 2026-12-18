@@ -257,24 +257,34 @@ function openForm(err){
   <label class="f">Name (optional)</label><input class="in" id="cname" value="${E(cust.n)}" placeholder="Your name" autocomplete="name">
   <label class="f">Contact Number <b>*</b></label><input class="in ${err.ph?"bad":""}" id="cp" type="tel" inputmode="tel" value="${E(cust.ph)}" placeholder="0300-1234567" autocomplete="tel"><div class="er">${err.ph||""}</div>
   <label class="f">Address <b>*</b></label><textarea class="in ${err.ad?"bad":""}" id="ca" rows="3" placeholder="Full home / venue address" autocomplete="street-address">${E(cust.ad)}</textarea><div class="er">${err.ad||""}</div>
+  <div class="two">
+    <div><label class="f">Event Date <b>*</b></label><input class="in ${err.eventDate?"bad":""}" id="eventDate" type="date" value="${E(eventDate)}" required><div class="er">${err.eventDate||""}</div></div>
+    <div><label class="f">Event Time <b>*</b></label><input class="in ${err.eventTime?"bad":""}" id="eventTime" type="time" value="${E(eventTime)}" required><div class="er">${err.eventTime||""}</div></div>
+  </div>
+  <label class="f">Person No. (optional)</label><input class="in" id="persons" type="number" min="1" max="10000" step="1" inputmode="numeric" value="${E(persons)}" placeholder="Number of persons">
   <div class="total"><span>Total</span><span>${money(total())}</span></div>
   <button class="btn" onclick="submitForm()">Create Quotation</button>
   <button class="btn o" onclick="openCart()">← Back to Cart</button>`,"form");
 }
 let submittingQuote=false,savedOrderId=null;
+let eventDate="",eventTime="",persons="";
 async function submitForm(){
   if(submittingQuote)return;
   cust.n=$("cname").value.trim();cust.ph=$("cp").value.trim();cust.ad=$("ca").value.trim();
+  eventDate=$("eventDate").value;eventTime=$("eventTime").value;persons=$("persons").value.trim();
   const err={},digits=cust.ph.replace(/\D/g,"");
   if(!cust.ph)err.ph="Contact number is required";else if(digits.length<10||digits.length>13)err.ph="Enter a valid number (e.g. 0300-1234567)";
   if(!cust.ad)err.ad="Address is required";else if(cust.ad.length<6)err.ad="Enter the complete address";
-  if(err.ph||err.ad)return openForm(err);
+  if(!eventDate)err.eventDate="Event date is required";
+  if(!eventTime)err.eventTime="Event time is required";
+  if(persons&&(!Number.isInteger(Number(persons))||Number(persons)<1||Number(persons)>10000))return toast("Person No. must be a whole number between 1 and 10000");
+  if(err.ph||err.ad||err.eventDate||err.eventTime)return openForm(err);
   if(!lines().length)return toast("Your cart is empty");
   submittingQuote=true;
   const btn=$("sh").querySelector('button[onclick="submitForm()"]');
   if(btn){btn.disabled=true;btn.textContent="Saving..."}
   try{
-    const payload={customer:cust,items:lines().map(x=>({n:x.n,cat:x.cat,q:x.q})),date:new Date().toISOString().slice(0,10),time:new Date().toTimeString().slice(0,5),quoteNo:qno};
+    const payload={customer:cust,items:lines().map(x=>({n:x.n,cat:x.cat,q:x.q})),eventDate,eventTime,persons,quoteNo:qno};
     const r=await fetch("/api/customer-quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||"Could not save your quotation");
@@ -295,7 +305,7 @@ function paper(){
   return`<div class="paper"><div class="hd"><img src="${logo}" alt=""><h3>Boss Pakwan House</h3><div class="tg">✦ We Sell Flavours ✦</div></div>
   <div class="ttl">QUOTATION</div>
   <div class="meta"><span>No: ${qno}${savedOrderId?" · Order #"+savedOrderId:""}</span><span>${ds}</span></div>
-  <div class="cu">${cust.n?`Name: <b>${E(cust.n)}</b><br>`:""}Phone: ${E(cust.ph)}<br>Address: ${E(cust.ad)}</div>
+  <div class="cu">${cust.n?`Name: <b>${E(cust.n)}</b><br>`:""}Phone: ${E(cust.ph)}<br>Address: ${E(cust.ad)}<br>Event Date: <b>${E(eventDate.split("-").reverse().join("-"))}</b><br>Event Time: <b>${E(eventTime)}</b>${persons?`<br>Persons: <b>${E(persons)}</b>`:""}</div>
   <table><tr><th>#</th><th>Item</th><th class="rt">Rate</th><th class="rt">Qty</th><th class="rt">Amount</th></tr>
   ${l.map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.n)}</td><td class="rt">${money(x.p)}</td><td class="rt">${x.q} ${E(x.u)}</td><td class="rt"><b>${money(x.t)}</b></td></tr>`).join("")}</table>
   <div class="gt"><span>TOTAL</span><span>${money(total())}</span></div>
