@@ -141,12 +141,12 @@ label.f b{color:var(--err)}
 
 /* Optional 3D chef and dish-to-cart animation. Toggle with the chef badge. */
 #bph-chef-stage{position:fixed;left:8px;bottom:82px;z-index:29;display:flex;align-items:flex-end;gap:5px;pointer-events:none}
-#bph-chef-stage img{width:116px;height:auto;max-height:132px;object-fit:contain;filter:drop-shadow(0 3px 5px #0005)}
+#bph-chef-stage img{width:140px;height:140px;max-height:140px;object-fit:contain;filter:drop-shadow(0 3px 5px #0005)}
 #bph-effects-switch{pointer-events:auto;border:1px solid var(--gold);background:var(--cr);color:#fff;border-radius:18px;padding:6px 9px;font:600 10px Poppins,sans-serif;box-shadow:var(--sh);cursor:pointer}
 body.bph-effects-off #bph-chef-stage{display:none}
 .bph-food-fly{position:fixed;z-index:80;left:112px;bottom:155px;font-size:34px;pointer-events:none;filter:drop-shadow(0 3px 3px #0005);animation:bph-food-to-cart 850ms cubic-bezier(.2,.75,.25,1) forwards}
 @keyframes bph-food-to-cart{0%{transform:translate(0,0) scale(.65) rotate(-15deg);opacity:0}12%{opacity:1}75%{opacity:1}100%{transform:translate(calc(100vw - 155px),-65vh) scale(.45) rotate(540deg);opacity:0}}
-@media(max-width:480px){#bph-chef-stage img{width:88px;max-height:100px}#bph-chef-stage{bottom:76px;left:4px}.bph-food-fly{left:85px;bottom:125px}}
+@media(max-width:480px){#bph-chef-stage img{width:104px;height:104px;max-height:104px}#bph-chef-stage{bottom:76px;left:4px}.bph-food-fly{left:85px;bottom:125px}}
 @media(prefers-reduced-motion:reduce){.bph-food-fly{animation:none;display:none}}
 
 </style>
