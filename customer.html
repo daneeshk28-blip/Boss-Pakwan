@@ -518,7 +518,7 @@ function draw(){
     if(l.length)h+=`<section id="sec${ci}"><div class="band b${ci%5}" ${CATBG[c]?`style="background-image:linear-gradient(rgba(13,57,57,.24),rgba(13,57,57,.24)),url(${CATBG[c]});background-size:cover;background-position:center"`:""}><h2>${E(c)}</h2></div><h3 class="sectionLabel">${E(c)}</h3><div class="grid">${l.map(card).join("")}</div></section>`;
   });
   $("grid").innerHTML=h||`<div class="empty">No items found</div>`;
-  drawCats();bar();
+  drawCats();updateCartBar();
 }
 let spy=0;
 addEventListener("scroll",()=>{
@@ -530,11 +530,11 @@ function setQ(id,v){
   v=Math.round(parseFloat(v)*100)/100;
   const old=Number(cart[id]||0);
   if(!(v>0))delete cart[id];else cart[id]=v;
-  draw();if($("ov").classList.contains("on")&&view=="cart")openCart();
+  draw();updateCartBar();if($("ov").classList.contains("on")&&view=="cart")openCart();
 }
 const lines=()=>Object.keys(cart).map(id=>{const m=ALL[+id];return{...m,q:cart[id],t:m.p*cart[id]}});
 const total=()=>lines().reduce((a,x)=>a+x.t,0);
-function bar(){
+function updateCartBar(){
   const n=Object.keys(cart).length;
   const cartBar=$("bar");
   cartBar.classList.toggle("on",n>0);
