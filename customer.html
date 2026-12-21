@@ -68,7 +68,8 @@ section{scroll-margin-top:150px;margin-top:20px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{background:var(--card);border-radius:10px;box-shadow:var(--sh);padding:8px 8px 12px;display:flex;flex-direction:column;text-align:left}
+.card{background:var(--card);border-radius:10px;box-shadow:var(--sh);padding:8px 8px 12px;display:flex;flex-direction:column;text-align:left;position:relative;transition:transform .22s ease,box-shadow .22s ease;transform-origin:center center}
+@media(hover:hover) and (pointer:fine){.card:hover{transform:scale(1.055);z-index:4;box-shadow:0 12px 28px rgba(90,40,20,.22)}}
 .card .img{position:relative;aspect-ratio:1/.92;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:62px;background:linear-gradient(145deg,#f7efe2,#e9ddca);background-size:cover;background-position:center;overflow:hidden}
 @media(prefers-color-scheme:dark){.card .img{background:linear-gradient(145deg,#3a2b2c,#2c2021)}}
 .ph{width:52%;height:52%;color:var(--gold);opacity:.75}
@@ -186,7 +187,10 @@ function drawCats(){
   $("curc").textContent=cat;
 }
 function initSlider(b){
-  SL=(b&&b.length)?b.map(x=>({img:x.img,t:x.t||""})):[{c:0,s:"Boss Pakwan House",t:"Shahi Dawat",e:"Menu & Quotation"},{c:1,s:"Our Menu",t:"Biryani · Pulao · Qorma",e:"Karhai, Haleem and Desserts"},{c:2,s:"Easy Ordering",t:"Create Your Own Quotation",e:"Choose items · See the total · Save it"}];
+  const defaults=[{c:0,s:"Boss Pakwan House",t:"Shahi Dawat",e:"Menu & Quotation"},{c:1,s:"Our Menu",t:"Biryani · Pulao · Qorma",e:"Karhai, Haleem and Desserts"},{c:2,s:"Easy Ordering",t:"Create Your Own Quotation",e:"Choose items · See the total · Save it"}];
+  SL=(b&&b.length)?b.map(x=>({img:x.img,t:x.t||""})):[];
+  // A single saved banner is not a carousel; retain it and add two branded slides.
+  for(const d of defaults){if(SL.length>=3)break;SL.push(d);}
   $("trk").innerHTML=SL.map(x=>x.img?`<div class="sl im" style="background-image:url(${x.img})">${x.t?`<div class="tx"><h1>${E(x.t)}</h1></div>`:""}</div>`:`<div class="sl d${x.c}"><div class="tx"><small>${E(x.s)}</small><h1>${E(x.t)}</h1><em>${E(x.e)}</em></div></div>`).join("");
   $("dots").innerHTML=SL.map((x,i)=>`<i onclick="slideTo(${i})"></i>`).join("");
   sl.i=0;slideTo(0);
