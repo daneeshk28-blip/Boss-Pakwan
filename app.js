@@ -89,14 +89,15 @@ function stk(i,d,ev){ev.stopPropagation();if(ro())return;const m=S.inv[S.icat][i
 const cobj=()=>({items:S.cart,disc:S.f.dis,pays:S.f.adv?[{a:S.f.adv}]:[]});
 function cartHTML(){const f=S.f,o=cobj();
 const rows=S.cart.map((x,i)=>`<div class="row"><div><b>${E(x.n)}</b><small>${money(x.p)} / ${E(x.u)}</small></div><div class="q"><button onclick="qty(${i},-1)">\u{2212}</button><input class="qi" value="${x.q}" onchange="setq(${i},this.value)" onkeydown="qk(event,${i})" inputmode="decimal"><button onclick="qty(${i},1)">+</button></div><div><b id="ra${i}">${money(x.p*x.q)}</b> <button class="sm o" onclick="S.cart.splice(${i},1);render()">\u{2715}</button></div></div>`).join("");
-return`<aside class="cart ${S.copen?"open":""}" id="cartbox"><h3>CART <button class="cx" onclick="S.copen=false;render()">\u{2715} Close</button></h3><div class="cl">${rows||'<div class="empty">Cart is empty</div>'}</div>
+return`<aside class="cart ${S.copen?"open":""}" id="cartbox"><h3>CART <button class="cx" onclick="S.copen=false;render()">\u{2715} Close</button></h3>
+<div class="pnl" style="padding:10px;margin:8px 0"><b>\u{1F399}\u{FE0F} Voice Order Assistant</b><div class="two" style="margin-top:7px"><select id="voiceLang"><option value="en-PK">English / Roman Urdu</option><option value="ur-PK">Urdu</option></select><button class="sm g" id="voiceBtn" onclick="voiceToggle()">${voiceListening?"\u{23F9} Stop Listening":"\u{1F3A4} Start Listening"}</button></div><small id="voiceStatus" style="display:block;margin-top:7px;color:var(--mut)">${E(voiceLastStatus||"Bol kar item ya customer details add karein. Har command ke baad sunna jari rahega.")}</small></div>
+<div class="cl">${rows||'<div class="empty">Cart is empty</div>'}</div>
 <div class="sum"><span>Sub Total</span><span id="s1">${money(tot(S.cart))}</span></div><div class="sum"><span>Discount</span><span id="s2">\u{2212} ${money(+f.dis||0)}</span></div><div class="sum g"><span>Net Total</span><span id="s3">${money(net(o))}</span></div><div class="sum"><span>Advance</span><span id="s4">\u{2212} ${money(+f.adv||0)}</span></div><div class="sum g" style="font-size:16px"><span>Balance</span><span id="s5">${money(bal(o))}</span></div>
 <input class="f" placeholder="Customer Name" value="${E(f.cn)}" oninput="S.f.cn=this.value"><input class="f" placeholder="Mobile Number" value="${E(f.cp)}" oninput="S.f.cp=this.value" inputmode="tel"><input class="f" placeholder="Address" value="${E(f.ca)}" oninput="S.f.ca=this.value"><input class="f" placeholder="Near By (landmark)" value="${E(f.nb)}" oninput="S.f.nb=this.value">
-<div class="two"><input placeholder="No of Persons" type="number" value="${E(f.cpe)}" oninput="S.f.cpe=this.value"><input placeholder="Discount (Rs)" type="number" value="${E(f.dis)}" oninput="S.f.dis=this.value;updCart()"></div>
-<div class="two" style="margin-top:6px"><input placeholder="Advance (Rs)" type="number" value="${E(f.adv)}" oninput="S.f.adv=this.value;updCart()"><input type="time" title="Order time" value="${f.ct||"12:00"}" onchange="S.f.ct=this.value"></div>
-<input class="f" type="date" style="margin-top:6px" title="Order date" value="${f.cd||iso(3)}" onchange="S.f.cd=this.value">
-<button class="btn" ${S.cart.length?"":"disabled"} onclick="mkQuote()">Create Quotation</button></aside>`}
-function updCart(){const f=S.f,o=cobj();S.cart.forEach((x,i)=>{const e=$("ra"+i);if(e)e.textContent=money(x.p*x.q)});$("s1").textContent=money(tot(S.cart));$("s2").textContent="\u{2212} "+money(+f.dis||0);$("s3").textContent=money(net(o));$("s4").textContent="\u{2212} "+money(+f.adv||0);$("s5").textContent=money(bal(o));$("fabn").textContent=S.cart.reduce((a,x)=>a+x.q,0)}
+<div class="two"><input placeholder="Person No. (Optional)" type="number" value="${E(f.cpe)}" oninput="S.f.cpe=this.value"><input placeholder="Discount (Rs)" type="number" value="${E(f.dis)}" oninput="S.f.dis=this.value;updCart()"></div>
+<div class="two" style="margin-top:6px"><input placeholder="Advance (Rs)" type="number" value="${E(f.adv)}" oninput="S.f.adv=this.value;updCart()"><input type="time" title="Event Time" value="${f.ct||"12:00"}" onchange="S.f.ct=this.value"></div>
+<input class="f" type="date" style="margin-top:6px" title="Event Date" value="${f.cd||iso(3)}" onchange="S.f.cd=this.value">
+<button class="btn" ${S.cart.length?"":"disabled"} onclick="mkQuote()">Create Quotation</button></aside>`}function updCart(){const f=S.f,o=cobj();S.cart.forEach((x,i)=>{const e=$("ra"+i);if(e)e.textContent=money(x.p*x.q)});$("s1").textContent=money(tot(S.cart));$("s2").textContent="\u{2212} "+money(+f.dis||0);$("s3").textContent=money(net(o));$("s4").textContent="\u{2212} "+money(+f.adv||0);$("s5").textContent=money(bal(o));$("fabn").textContent=S.cart.reduce((a,x)=>a+x.q,0)}
 function qk(e,i){if(e.key!="Enter")return;e.preventDefault();const qs=[...document.querySelectorAll("#cartbox .qi")],n=qs[i+1];if(n){n.focus();n.select()}else e.target.blur()}
 function add(i,ev){ev.stopPropagation();if(ro())return;const m=S.menu[S.cat][i];const k=S.cart.find(x=>x.n==m.n);k?k.q++:S.cart.push({n:m.n,u:m.u,p:m.p,q:1});
 const el=ev.target.closest(".item").querySelector(".img").getBoundingClientRect(),tg=(innerWidth<860?$("fab"):$("cartbox")).getBoundingClientRect();
@@ -104,6 +105,58 @@ const f=document.createElement("span");f.className="fly";f.textContent=m.e;f.sty
 f.animate([{transform:"scale(1)",opacity:1},{transform:`translate(${tg.left+30-el.left-el.width/2}px,${tg.top+20-el.top-el.height/2}px) scale(.3) rotate(360deg)`,opacity:.3}],{duration:700,easing:"cubic-bezier(.5,-.3,.7,1)"}).onfinish=()=>{f.remove();save();render()}}
 function qty(i,d){S.cart[i].q=Math.max(1,+(S.cart[i].q+d).toFixed(2));save();render()}
 function setq(i,v){v=parseFloat(v);S.cart[i].q=v>0?v:1;save();updCart()}
+let voiceRecognition=null,voiceListening=false,voiceLastStatus="";
+function voiceStatus(message){voiceLastStatus=message;const el=$("voiceStatus");if(el)el.textContent=message}
+function voiceNorm(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9\\s.:-]/g," ").replace(/\\s+/g," ").trim()}
+function voiceCommand(raw){
+  const original=String(raw||"").trim(),t=voiceNorm(original);if(!t)return;
+  let changed=[],handled=false;
+  const phone=t.match(/(?:mobile(?: number)?|phone(?: number)?|number)\\s*(?:is\\s*)?([0-9 +()-]{10,24})/);
+  if(phone){const digits=phone[1].replace(/\\D/g,"");if(digits.length>=10&&digits.length<=13){S.f.cp=digits;changed.push("Mobile number");handled=true}}
+  const name=t.match(/(?:customer name|name|naam)\\s+(?:is\\s+)?(.+?)(?=\\s+(?:mobile|phone|number|address|event|date|time|person)\\b|$)/);
+  if(name){S.f.cn=name[1].trim();changed.push("Customer name");handled=true}
+  const address=t.match(/address\\s+(?:is\\s+)?(.+?)(?=\\s+(?:event date|event time|date|time|person|mobile|phone|customer name|name)\\b|$)/);
+  if(address){S.f.ca=address[1].trim();changed.push("Address");handled=true}
+  const person=t.match(/(?:person(?:s)?|people)\\s*(?:no|number)?\\s*(?:is\\s*)?(\\d+)/);
+  if(person){S.f.cpe=person[1];changed.push("Person No.");handled=true}
+  let dm=t.match(/(?:event date|date)\\s*(?:is\\s*)?(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{2,4})/);
+  if(dm){let y=+dm[3];if(y<100)y+=2000;S.f.cd=y+"-"+String(+dm[2]).padStart(2,"0")+"-"+String(+dm[1]).padStart(2,"0");changed.push("Event Date");handled=true}
+  else{
+    dm=t.match(/(?:event date|date)\\s*(?:is\\s*)?(\\d{1,2})\\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\\s+(\\d{4}))?/);
+    if(dm){const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"],mi=months.findIndex(x=>dm[2].startsWith(x));S.f.cd=(dm[3]||new Date().getFullYear())+"-"+String(mi+1).padStart(2,"0")+"-"+String(+dm[1]).padStart(2,"0");changed.push("Event Date");handled=true}
+  }
+  const tm=t.match(/(?:event time|time)\\s*(?:is\\s*)?(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?/);
+  if(tm){let h=+tm[1],m=+(tm[2]||0);if(tm[3]=="pm"&&h<12)h+=12;if(tm[3]=="am"&&h==12)h=0;if(h<24&&m<60){S.f.ct=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");changed.push("Event Time");handled=true}}
+  const menuItems=Object.values(S.menu||{}).flat().slice().sort((a,b)=>String(b.n).length-String(a.n).length);
+  const found=menuItems.find(item=>t.includes(voiceNorm(item.n)));
+  if(found){
+    const qmatch=t.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|kilo(?:s)?|kilogram(?:s)?|plate(?:s)?|dozen|piece(?:s)?|degh)/)||t.match(/(?:quantity|qty)\\s*(\\d+(?:\\.\\d+)?)/);
+    const qty=qmatch?+(qmatch[1]||qmatch[2]):0;
+    const idx=S.cart.findIndex(x=>x.n===found.n);
+    if(/\\b(remove|delete|hatao|nikal do)\\b/.test(t)&&idx>=0){S.cart.splice(idx,1);changed.push(found.n+" removed")}
+    else if(qty>0){if(idx>=0)S.cart[idx].q=qty;else S.cart.push({n:found.n,u:found.u,p:found.p,q:qty});changed.push(found.n+" "+qty+" "+(found.u||""))}
+    else{if(idx>=0)S.cart[idx].q=+(S.cart[idx].q+1).toFixed(2);else S.cart.push({n:found.n,u:found.u,p:found.p,q:1});changed.push(found.n+" added")}
+    handled=true;
+  }
+  if(/quotation bana do|create quotation|make quotation|quotation create/.test(t)){
+    voiceStatus("Details tayyar hain. Save karne se pehle cart check karein aur Create Quotation dabayein.");render();return;
+  }
+  if(handled){save();render();voiceStatus("Samajh gaya: "+changed.join(", ")+". Agla command bol sakte hain.");}
+  else voiceStatus("Command samajh nahi aaya: "+original+". Menu ka exact item name ya field ka naam bol kar dobara try karein.");
+}
+function voiceToggle(){
+  if(voiceListening&&voiceRecognition){voiceRecognition.stop();voiceListening=false;voiceStatus("Listening band kar di.");const b=$("voiceBtn");if(b)b.textContent="🎤 Start Listening";return}
+  const API=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!API){voiceStatus("Is browser mein voice recognition available nahi. Latest Google Chrome use karein.");return toast("Chrome voice recognition is not available")}
+  try{
+    const rec=new API();voiceRecognition=rec;rec.lang=$("voiceLang")?.value||"en-PK";rec.continuous=true;rec.interimResults=false;
+    rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)voiceCommand(e.results[i][0].transcript)}};
+    rec.onerror=e=>voiceStatus("Microphone error: "+(e.error||"permission issue")+". Browser microphone permission check karein.");
+    rec.onend=()=>{voiceListening=false;voiceRecognition=null;const b=$("voiceBtn");if(b)b.textContent="🎤 Start Listening"};
+    rec.start();voiceListening=true;voiceStatus("Sun raha hoon... ab command boliye.");const b=$("voiceBtn");if(b)b.textContent="⏹ Stop Listening";
+  }catch(e){voiceListening=false;voiceStatus("Microphone start nahi hua. Browser permission check karein.")}
+}
+
 function mkQuote(){if(ro())return;const f=S.f,adv=+f.adv||0;const o={id:S.n++,cust:f.cn||"Walk-in Customer",ph:f.cp||"",addr:f.ca||"",nb:f.nb||"",per:f.cpe||"",disc:+f.dis||0,date:f.cd||iso(3),tm:f.ct||"12:00",st:"quote",pays:adv?[{t:now(),a:adv,n:"Advance"}]:[],items:S.cart};S.orders.push(o);L("Quotation create","Order #"+o.id,"",sumO(o));S.cart=[];S.f={};S.tab="quote";S.copen=false;save();render();show(o.id)}
 function ordHTML(o){const ad=isAdm(),t=o.st=="conf"?tagOf(o):["ok",o.st=="quote"?"Quotation":"Complete"],b0=bal(o);
 const pt=o.st=="quote"?(paid(o)?`<span class="tag d2">Adv ${money(paid(o))}</span>`:""):`<span class="tag ${b0>0?"d1":""}">${b0>0?"Balance "+money(b0):"Paid \u{2714}"}</span>`;
