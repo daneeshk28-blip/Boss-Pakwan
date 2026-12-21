@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 460">
+<defs>
+ <linearGradient id="coat" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce5ee"/></linearGradient>
+ <linearGradient id="pot" x2="0" y2="1"><stop stop-color="#ffdc91"/><stop offset=".35" stop-color="#b65a20"/><stop offset=".7" stop-color="#f49a42"/><stop offset="1" stop-color="#713016"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd39b"/><stop offset="1" stop-color="#d9854c"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="210" cy="435" rx="150" ry="13" fill="#000" opacity=".16" filter="url(#shadow)"/>
+<!-- stove and flame -->
+<path d="M128 366h164l22 60H106z" fill="#30323a" stroke="#17191e" stroke-width="8"/>
+<path d="M164 395q-22-27 0-48 0 22 15 29 1-26 22-43 0 29 16 42 15-16 16-34 28 31 5 54z" fill="#ff8b20"/>
+<path d="M190 395q-12-22 8-39 1 17 12 23 9-17 18-23 11 27-8 39z" fill="#42b9ff"/>
+<!-- chef body -->
+<path d="M105 202q10-34 50-39h110q42 8 53 46l24 132H78z" fill="url(#coat)" stroke="#b7c3ce" stroke-width="5"/>
+<path d="M158 169l52 45 52-45 22 24-34 47-40-24-40 24-34-47z" fill="#cfd8e1"/>
+<path d="M190 198l20 18 20-18-8 55h-24z" fill="#bd2d32"/>
+<path d="M183 224q27 19 54 0l-9 38q-18 14-36 0z" fill="#d83439"/>
+<g fill="#313944"><circle cx="159" cy="265" r="7"/><circle cx="270" cy="265" r="7"/><circle cx="150" cy="302" r="7"/><circle cx="280" cy="302" r="7"/></g>
+<!-- arms -->
+<path d="M111 222q-35 8-46 50l34 31 43-49z" fill="url(#coat)" stroke="#b7c3ce" stroke-width="5"/>
+<path d="M310 225q34 8 43 48l-29 34-42-50z" fill="url(#coat)" stroke="#b7c3ce" stroke-width="5"/>
+<path d="M72 268q-13 12-5 27l25 15q16-2 17-18l-18-24zM331 279q-4 17 12 23l24-10q10-16-4-27l-22 1z" fill="url(#skin)" stroke="#b86b42" stroke-width="3"/>
+<!-- neck and face -->
+<path d="M178 157h64v47q-31 28-64 0z" fill="url(#skin)"/>
+<ellipse cx="210" cy="105" rx="76" ry="82" fill="url(#skin)" stroke="#b86b42" stroke-width="4"/>
+<path d="M139 103q-5-63 54-78 66-17 94 45l-10 25q-21-35-55-35-34 3-54 28l-29 33z" fill="#24232a"/>
+<ellipse cx="180" cy="110" rx="10" ry="14" fill="#fff"/><ellipse cx="239" cy="110" rx="10" ry="14" fill="#fff"/>
+<circle cx="182" cy="112" r="5" fill="#30231f"/><circle cx="241" cy="112" r="5" fill="#30231f"/>
+<path d="M164 88q16-13 31-2M224 86q18-12 32 1" fill="none" stroke="#29232a" stroke-width="8" stroke-linecap="round"/>
+<path d="M203 120q-10 14 5 17" fill="none" stroke="#b86b42" stroke-width="4" stroke-linecap="round"/>
+<path d="M165 143q19-27 42-5 20-22 46 5-8 36-45 34-35-1-43-34z" fill="#292126"/>
+<path d="M188 151q23 17 42 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<!-- hat -->
+<path d="M137 63q-14-30 10-43 11-25 40-10 23-24 43-2 31-13 45 18 22 11 10 42l-9 20q-62-25-129 0z" fill="#fff" stroke="#cbd4de" stroke-width="5"/>
+<path d="M134 73q72-25 150 0l-7 22q-65-19-136 0z" fill="#e9eef4" stroke="#cbd4de" stroke-width="4"/>
+<!-- spoon -->
+<path d="M159 275L220 351" stroke="#7a411e" stroke-width="12" stroke-linecap="round"/><ellipse cx="155" cy="269" rx="13" ry="22" transform="rotate(-35 155 269)" fill="#c58a43" stroke="#805022" stroke-width="4"/>
+<!-- pot -->
+<path d="M77 328q133 31 266 0l-17 76q-116 44-232 0z" fill="url(#pot)" stroke="#6c321a" stroke-width="7"/>
+<path d="M69 330q-34-11-29 12 4 23 42 18M351 330q34-11 29 12-4 23-42 18" fill="none" stroke="#b75b28" stroke-width="15" stroke-linecap="round"/>
+<ellipse cx="210" cy="329" rx="134" ry="24" fill="#6b321b" stroke="#e8a35c" stroke-width="7"/>
+<ellipse cx="210" cy="325" rx="119" ry="16" fill="#7b3b1b"/>
+<path d="M111 326q28-23 53-3 22-18 47 0 30-23 52 1 28-18 46 3" fill="none" stroke="#f0a84d" stroke-width="10" stroke-linecap="round"/>
+<g fill="#e8d06a"><circle cx="147" cy="324" r="7"/><circle cx="194" cy="319" r="6"/><circle cx="250" cy="326" r="7"/><circle cx="285" cy="319" r="5"/></g>
+<path d="M145 305q-15-22 0-39M210 298q-17-22 0-41M278 305q18-20 5-38" fill="none" stroke="#fff" stroke-width="5" opacity=".65" stroke-linecap="round"/>
+</svg>
