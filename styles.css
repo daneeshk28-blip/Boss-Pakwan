@@ -347,3 +347,29 @@ header .navin .lb{margin:0 0 0 6px;font-size:13px}
 .items>.item{flex:0 0 68%;max-width:260px;scroll-snap-align:start}
 .items>.empty{flex:1}
 }
+
+
+/* Desktop admin menu/cart sizing: keep the full cart visible beside menu */
+@media (min-width: 861px) {
+  main {
+    width: calc(100% - 236px);
+    max-width: none;
+    margin: 0 0 0 236px;
+    min-width: 0;
+  }
+  #view > .grid {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 350px);
+    gap: 14px;
+    align-items: start;
+  }
+  #view > .grid > section { min-width: 0; }
+  #view > .grid > .cart {
+    display: block;
+    width: 100%;
+    min-width: 320px;
+    max-width: 350px;
+    justify-self: end;
+    overflow: visible;
+  }
+}
