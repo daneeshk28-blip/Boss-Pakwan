@@ -138,9 +138,21 @@ label.f b{color:var(--err)}
 #cap{position:fixed;left:-9999px;top:0;width:640px}
 #cap .paper{font-size:15px;border:0;border-radius:0;padding:26px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:22px;z-index:99;font-size:14px;max-width:90%}
+
+/* Optional 3D chef and dish-to-cart animation. Toggle with the chef badge. */
+#bph-chef-stage{position:fixed;left:8px;bottom:82px;z-index:29;display:flex;align-items:flex-end;gap:5px;pointer-events:none}
+#bph-chef-stage img{width:116px;height:auto;max-height:132px;object-fit:contain;filter:drop-shadow(0 3px 5px #0005)}
+#bph-effects-switch{pointer-events:auto;border:1px solid var(--gold);background:var(--cr);color:#fff;border-radius:18px;padding:6px 9px;font:600 10px Poppins,sans-serif;box-shadow:var(--sh);cursor:pointer}
+body.bph-effects-off #bph-chef-stage{display:none}
+.bph-food-fly{position:fixed;z-index:80;left:112px;bottom:155px;font-size:34px;pointer-events:none;filter:drop-shadow(0 3px 3px #0005);animation:bph-food-to-cart 850ms cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes bph-food-to-cart{0%{transform:translate(0,0) scale(.65) rotate(-15deg);opacity:0}12%{opacity:1}75%{opacity:1}100%{transform:translate(calc(100vw - 155px),-65vh) scale(.45) rotate(540deg);opacity:0}}
+@media(max-width:480px){#bph-chef-stage img{width:88px;max-height:100px}#bph-chef-stage{bottom:76px;left:4px}.bph-food-fly{left:85px;bottom:125px}}
+@media(prefers-reduced-motion:reduce){.bph-food-fly{animation:none;display:none}}
+
 </style>
 </head>
 <body>
+<div id="bph-chef-stage" aria-label="Animated chef cooking"><img src="/assets/bph-chef.gif" alt="3D cartoon chef cooking"><button id="bph-effects-switch" onclick="toggleBphEffects()">Effects: ON</button></div>
 <div class="top"><a class="pillb" href="tel:03112114142">Call 0311-2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div><button class="cartb" onclick="openCart()" aria-label="Cart"><span id="cic"></span><i id="cn"></i></button></div>
 <div class="hero" id="hero"><div class="trk" id="trk"></div><button class="ar l" onclick="slide(-1)" aria-label="Previous">&#8249;</button><button class="ar r" onclick="slide(1)" aria-label="Next">&#8250;</button><div class="dots" id="dots"></div></div>
 <div class="stick"><div class="strip" id="cats"></div><div class="tan"><span id="curc"></span></div></div>
@@ -225,8 +237,19 @@ addEventListener("scroll",()=>{
   })},{passive:true});
 function setQ(id,v){
   v=Math.round(parseFloat(v)*100)/100;
+  const old=Number(cart[id]||0);
   if(!(v>0))delete cart[id];else cart[id]=v;
+  if(v>old)throwDishToCart();
   draw();if($("ov").classList.contains("on")&&view=="cart")openCart();
+}
+function toggleBphEffects(){
+  const off=document.body.classList.toggle("bph-effects-off");
+  const b=$("bph-effects-switch");if(b)b.textContent=off?"Effects: OFF":"Effects: ON";
+}
+function throwDishToCart(){
+  if(document.body.classList.contains("bph-effects-off"))return;
+  const el=document.createElement("span");el.className="bph-food-fly";el.textContent="🍛";
+  document.body.appendChild(el);el.addEventListener("animationend",()=>el.remove(),{once:true});
 }
 const lines=()=>Object.keys(cart).map(id=>{const m=ALL[+id];return{...m,q:cart[id],t:m.p*cart[id]}});
 const total=()=>lines().reduce((a,x)=>a+x.t,0);
