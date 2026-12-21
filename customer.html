@@ -452,10 +452,16 @@ section{scroll-margin-top:175px!important;margin-top:28px!important}
  .top .brand small{font-size:9px!important;letter-spacing:1.4px!important}
  .top .pillb{left:8px!important;font-size:9px!important;padding:4px 6px!important}
 }
+
+.phoneToggle{position:absolute!important;left:16px!important;top:50%!important;transform:translateY(-50%)!important;width:42px!important;height:42px!important;border:0!important;border-radius:12px!important;background:#f3f5f1!important;color:#183f35!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;z-index:5!important}
+.phoneToggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.callReveal{display:none;position:absolute!important;left:66px!important;top:50%!important;transform:translateY(-50%)!important;background:#f3f5f1!important;color:#183f35!important;text-decoration:none!important;border-radius:10px!important;padding:11px 13px!important;font:600 12px "Poppins",sans-serif!important;white-space:nowrap!important;z-index:5!important}
+.callReveal.show{display:block!important}
+@media(max-width:600px){.phoneToggle{left:8px!important;width:36px!important;height:36px!important}.callReveal{left:50px!important;padding:9px 10px!important;font-size:10px!important}}
 </style>
 </head>
 <body>
-<div class="top"><a class="pillb" href="tel:03112114142">Call 0311-2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div></div>
+<div class="top"><button class="phoneToggle" type="button" aria-label="Show phone number" onclick="toggleCallNumber()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg></button><a class="callReveal" id="callReveal" href="tel:03112114142">Call 0311 2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div></div>
 <div class="hero" id="hero"><div class="trk" id="trk"></div><button class="ar l" onclick="slide(-1)" aria-label="Previous">&#8249;</button><button class="ar r" onclick="slide(1)" aria-label="Next">&#8250;</button><div class="dots" id="dots"></div></div>
 <div class="stick"><button class="catArrow left" type="button" aria-label="Previous categories" onclick="scrollCats(-1)">‹</button><div class="strip" id="cats"></div><button class="catArrow right" type="button" aria-label="Next categories" onclick="scrollCats(1)">›</button></div>
 <div class="srch"><span class="sic" id="sic"></span><input id="q" placeholder="Search items..." oninput="draw()"></div>
@@ -694,6 +700,7 @@ function scrollCats(direction){
  new MutationObserver(update).observe(strip,{childList:true,subtree:true});
  update();
 })();
+function toggleCallNumber(){const link=document.getElementById("callReveal");if(link)link.classList.toggle("show");}
 </script>
 </body>
 </html>
