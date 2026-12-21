@@ -536,7 +536,10 @@ const lines=()=>Object.keys(cart).map(id=>{const m=ALL[+id];return{...m,q:cart[i
 const total=()=>lines().reduce((a,x)=>a+x.t,0);
 function bar(){
   const n=Object.keys(cart).length;
-  $("bar").classList.toggle("on",n>0);
+  const cartBar=$("bar");
+  cartBar.classList.toggle("on",n>0);
+  cartBar.style.setProperty("display",n>0?"flex":"none","important");
+  cartBar.setAttribute("aria-live","polite");
   $("bn").textContent=n+" item"+(n>1?"s":"")+" selected";$("bt").textContent="Total: "+money(total());
 }
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
