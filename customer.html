@@ -539,6 +539,13 @@ function bar(){
   const cartBar=$("bar");
   cartBar.classList.toggle("on",n>0);
   cartBar.style.setProperty("display",n>0?"flex":"none","important");
+  cartBar.style.setProperty("position","fixed","important");
+  cartBar.style.setProperty("left","0","important");
+  cartBar.style.setProperty("right","0","important");
+  cartBar.style.setProperty("bottom","0","important");
+  cartBar.style.setProperty("z-index","99999","important");
+  cartBar.style.setProperty("visibility",n>0?"visible":"hidden","important");
+  cartBar.style.setProperty("opacity","1","important");
   cartBar.setAttribute("aria-live","polite");
   $("bn").textContent=n+" item"+(n>1?"s":"")+" selected";$("bt").textContent="Total: "+money(total());
 }
