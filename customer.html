@@ -439,7 +439,7 @@ section{scroll-margin-top:175px!important;margin-top:28px!important}
 </style>
 </head>
 <body>
-<div class="top"><a class="pillb" href="tel:03112114142">Call 0311-2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div><button class="cartb" onclick="openCart()" aria-label="Cart"><span id="cic"></span><i id="cn"></i></button></div>
+<div class="top"><a class="pillb" href="tel:03112114142">Call 0311-2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div></div>
 <div class="hero" id="hero"><div class="trk" id="trk"></div><button class="ar l" onclick="slide(-1)" aria-label="Previous">&#8249;</button><button class="ar r" onclick="slide(1)" aria-label="Next">&#8250;</button><div class="dots" id="dots"></div></div>
 <div class="stick"><button class="catArrow left" type="button" aria-label="Previous categories" onclick="scrollCats(-1)">‹</button><div class="strip" id="cats"></div><button class="catArrow right" type="button" aria-label="Next categories" onclick="scrollCats(1)">›</button></div>
 <div class="srch"><span class="sic" id="sic"></span><input id="q" placeholder="Search items..." oninput="draw()"></div>
@@ -477,7 +477,7 @@ function build(d){
   const karhaiIndex=menuOrder.indexOf("Karhai"),qormaIndex=menuOrder.indexOf("Qorma");
   if(karhaiIndex>=0&&qormaIndex>=0&&karhaiIndex>qormaIndex){menuOrder.splice(karhaiIndex,1);menuOrder.splice(menuOrder.indexOf("Qorma"),0,"Karhai")}
   for(const c of menuOrder){const l=(d.menu[c]||[]).filter(m=>+m.p>0);if(!l.length)continue;CATS.push(c);l.forEach(m=>ALL.push({id:id++,cat:c,n:m.n,e:m.e||"🍽️",u:m.u||"Kg",p:+m.p,img:m.img||""}))}
-  cat=CATS[0]||"";logo=d.logo||LOGO;$("logo").src=logo;CATICON=d.catIcons||{};CATBG=d.catBg||{};ICONS=d.icons||{};$("cic").innerHTML=ICONS.cart?`<img src="${ICONS.cart}" alt="">`:CARTSVG;$("sic").innerHTML=ICONS.search?`<img src="${ICONS.search}" alt="">`:SEARCHSVG;initSlider(d.banners);
+  cat=CATS[0]||"";logo=d.logo||LOGO;$("logo").src=logo;CATICON=d.catIcons||{};CATBG=d.catBg||{};ICONS=d.icons||{};$("sic").innerHTML=ICONS.search?`<img src="${ICONS.search}" alt="">`:SEARCHSVG;initSlider(d.banners);
 }
 function drawCats(){
   $("cats").innerHTML=CATS.map((c,i)=>{const photo=(ALL.find(m=>m.cat===c&&m.img)||{}).img;return`<button class="ci ${c==cat?"on":""}" onclick="goSec(${i})"><span class="ic">${photo?`<img src="${photo}" alt="${E(c)}" loading="lazy">`:CATICON[c]?`<img src="${CATICON[c]}" alt="${E(c)}">`:ICON}</span>${E(c)}</button>`}).join("");
@@ -537,7 +537,7 @@ const total=()=>lines().reduce((a,x)=>a+x.t,0);
 function bar(){
   const n=Object.keys(cart).length;
   $("bar").classList.toggle("on",n>0);
-  $("bn").textContent=n+" item"+(n>1?"s":"")+" in cart";$("bt").textContent="Total: "+money(total());$("cn").textContent=n;$("cn").classList.toggle("on",n>0);
+  $("bn").textContent=n+" item"+(n>1?"s":"")+" selected";$("bt").textContent="Total: "+money(total());
 }
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 let view="";
