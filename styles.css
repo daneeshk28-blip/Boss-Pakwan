@@ -373,3 +373,16 @@ header .navin .lb{margin:0 0 0 6px;font-size:13px}
     overflow: visible;
   }
 }
+
+
+/* ===== BPH optional menu motion (easy off: body.bph-effects-off) ===== */
+@keyframes bph-card-drift {
+  0%,100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(3px) rotate(.35deg); }
+  75% { transform: translateX(-3px) rotate(-.35deg); }
+}
+.item { animation: pop .45s both, bph-card-drift 4.8s ease-in-out infinite; }
+.item:hover, .item:focus-within { animation: pop .45s both; transform: translateY(-5px); }
+.bph-effects-toggle { border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.16); color:#fff; border-radius:99px; padding:5px 10px; font-size:12px; cursor:pointer; }
+body.bph-effects-off .item { animation: pop .45s both !important; }
+@media (prefers-reduced-motion: reduce) { .item { animation: none !important; } }
