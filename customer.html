@@ -158,6 +158,44 @@ body{background:var(--bg)!important;color:var(--tx)!important;font-family:"Poppi
 .cartb{background:#183f35!important;border:0!important;border-radius:10px!important;width:46px!important;height:46px!important;color:#fff!important}
 .cartb i{background:#e67e35!important;color:#fff!important}
 .hero{width:calc(100% - 36px)!important;max-width:1440px!important;margin:20px auto!important;aspect-ratio:16/5!important;min-height:210px!important;border-radius:18px!important;background:#183f35!important;box-shadow:0 12px 34px rgba(22,52,41,.14)}
+
+/* Factory Cafe-style hero slider and category photo navigation */
+.hero{width:calc(100% - 36px)!important;max-width:1440px!important;margin:20px auto!important;aspect-ratio:16/5!important;min-height:220px!important;border-radius:20px!important;background:#173d32!important;box-shadow:0 14px 36px rgba(24,55,42,.16)!important}
+.trk{height:100%!important}
+.sl{justify-content:flex-start!important;text-align:left!important;padding:clamp(22px,6vw,88px)!important;background-size:cover!important;background-position:center!important}
+.sl:before{background:linear-gradient(90deg,rgba(8,35,27,.82),rgba(8,35,27,.12))!important}
+.sl.d0{background-image:radial-gradient(circle at 83% 24%,#e67e3566,transparent 34%),linear-gradient(110deg,#123b30,#2d6651)!important}
+.sl.d1{background-image:radial-gradient(circle at 82% 20%,#e8b77b66,transparent 35%),linear-gradient(110deg,#263f34,#796044)!important}
+.sl.d2{background-image:radial-gradient(circle at 82% 22%,#e67e3577,transparent 36%),linear-gradient(110deg,#243c32,#805035)!important}
+.sl .tx{max-width:650px!important;text-shadow:0 2px 12px #0005}
+.sl small{color:#ffd0a5!important;letter-spacing:2.5px!important;font-weight:700!important}
+.sl h1{font-family:"Poppins",Arial,sans-serif!important;font-size:clamp(28px,5vw,56px)!important;letter-spacing:-1.5px!important;line-height:1.08!important}
+.sl em{font-family:"Poppins",Arial,sans-serif!important;color:#ffd0a5!important;font-style:normal!important;font-size:clamp(14px,2vw,19px)!important}
+.sl.im .tx{background:rgba(13,43,32,.68)!important;padding:12px 20px!important;border-radius:12px!important;backdrop-filter:blur(5px)}
+.ar{width:42px!important;height:42px!important;margin-top:-21px!important;background:#fff!important;color:#183f35!important;box-shadow:0 4px 15px #0002!important}
+.dots{bottom:14px!important;gap:8px!important}
+.dots i{background:#ffffff88!important;width:8px!important;height:8px!important}
+.dots i.on{width:28px!important;background:#e67e35!important}
+.stick{background:#fff!important;box-shadow:0 8px 24px rgba(25,52,39,.07)!important;border-bottom:1px solid #e9ede7!important}
+.strip{background:#fff!important;max-width:1440px!important;margin:0 auto!important;padding:12px clamp(10px,3vw,36px)!important;gap:10px!important;justify-content:flex-start!important}
+.ci{min-width:86px!important;color:#68746c!important;opacity:1!important;font-size:11px!important;font-weight:600!important;gap:7px!important;padding:5px 8px!important}
+.ci .ic{width:54px!important;height:54px!important;border-radius:15px!important;background:#f1f4ef!important;overflow:hidden!important;box-shadow:0 2px 7px rgba(20,50,35,.06)!important}
+.ci .ic img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:15px!important;transform:none!important}
+.ci .ic svg{width:24px!important;height:24px!important}
+.ci.on{color:#183f35!important}
+.ci.on .ic{background:#183f35!important;box-shadow:0 0 0 2px #183f35!important}
+@media(hover:hover) and (pointer:fine){.ci:hover{transform:translateY(-3px)!important;color:#183f35!important}.ci:hover .ic{transform:translateY(-2px) scale(1.04)!important;background:#e9f0e9!important;box-shadow:0 7px 16px #183f3522!important}.ci:hover .ic img{transform:none!important}}
+@media(max-width:700px){
+ .hero{width:calc(100% - 20px)!important;margin:12px auto!important;aspect-ratio:4/3!important;min-height:190px!important;border-radius:16px!important}
+ .sl{padding:24px!important}
+ .sl h1{font-size:clamp(27px,8vw,40px)!important}
+ .ar{width:34px!important;height:34px!important;margin-top:-17px!important}
+ .strip{padding:9px 8px!important;gap:5px!important}
+ .ci{min-width:70px!important;font-size:10px!important}
+ .ci .ic{width:46px!important;height:46px!important;border-radius:13px!important}
+ .ci .ic img{border-radius:13px!important}
+}
+
 .sl{justify-content:flex-start!important;text-align:left!important;padding:clamp(22px,6vw,90px)!important}
 .sl:before{background:linear-gradient(90deg,rgba(8,34,27,.82),rgba(8,34,27,.18))!important}
 .sl.d0{background:radial-gradient(circle at 85% 25%,#e67e3566,transparent 35%),linear-gradient(110deg,#123b30,#2d6651)!important}
@@ -277,7 +315,7 @@ function build(d){
   cat=CATS[0]||"";logo=d.logo||LOGO;$("logo").src=logo;CATICON=d.catIcons||{};CATBG=d.catBg||{};ICONS=d.icons||{};$("cic").innerHTML=ICONS.cart?`<img src="${ICONS.cart}" alt="">`:CARTSVG;$("sic").innerHTML=ICONS.search?`<img src="${ICONS.search}" alt="">`:SEARCHSVG;initSlider(d.banners);
 }
 function drawCats(){
-  $("cats").innerHTML=CATS.map((c,i)=>{return`<button class="ci ${c==cat?"on":""}" onclick="goSec(${i})"><span class="ic">${CATICON[c]?`<img src="${CATICON[c]}" alt="">`:ICON}</span>${E(c)}</button>`}).join("");
+  $("cats").innerHTML=CATS.map((c,i)=>{const photo=(ALL.find(m=>m.cat===c&&m.img)||{}).img;return`<button class="ci ${c==cat?"on":""}" onclick="goSec(${i})"><span class="ic">${photo?`<img src="${photo}" alt="${E(c)}" loading="lazy">`:CATICON[c]?`<img src="${CATICON[c]}" alt="${E(c)}">`:ICON}</span>${E(c)}</button>`}).join("");
   $("curc").textContent=cat;
 }
 function initSlider(b){
