@@ -147,7 +147,18 @@ body.bph-effects-off #bph-chef-stage{display:none}
 .bph-food-fly{position:fixed;z-index:85;display:flex;align-items:center;gap:0;pointer-events:none;filter:drop-shadow(0 2px 4px #0005)}
 .bph-food-fly img{width:66px;height:66px;object-fit:contain;background:transparent}
 .bph-food-fly span{font-size:26px;margin-left:-19px;margin-top:-28px}
-@media(max-width:480px){#bph-chef-stage{right:4px;bottom:56px}#bph-chef-stage img{width:104px;height:104px;max-height:104px}.bph-food-fly img{width:54px;height:54px}}
+@media(max-width:600px){
+  #bph-chef-stage{right:6px;bottom:calc(62px + env(safe-area-inset-bottom,0px));gap:0}
+  #bph-chef-stage img{width:78px;height:78px;max-height:78px}
+  #bph-effects-switch{font-size:9px;padding:3px 7px}
+  .bph-food-fly img{width:48px;height:48px}
+  .bph-food-fly span{font-size:21px;margin-left:-14px;margin-top:-22px}
+}
+@media(max-width:360px){
+  #bph-chef-stage{right:3px;bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  #bph-chef-stage img{width:66px;height:66px;max-height:66px}
+  #bph-effects-switch{font-size:8px;padding:2px 6px}
+}
 @media(prefers-reduced-motion:reduce){.bph-food-fly{display:none}}
 
 </style>
