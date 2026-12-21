@@ -481,7 +481,7 @@ function build(d){
 }
 function drawCats(){
   $("cats").innerHTML=CATS.map((c,i)=>{const photo=(ALL.find(m=>m.cat===c&&m.img)||{}).img;return`<button class="ci ${c==cat?"on":""}" onclick="goSec(${i})"><span class="ic">${photo?`<img src="${photo}" alt="${E(c)}" loading="lazy">`:CATICON[c]?`<img src="${CATICON[c]}" alt="${E(c)}">`:ICON}</span>${E(c)}</button>`}).join("");
-  $("curc").textContent=cat;
+  const currentCategoryLabel=$("curc");if(currentCategoryLabel)currentCategoryLabel.textContent=cat;
 }
 function initSlider(b){
   const defaults=[{c:0,s:"Boss Pakwan House",t:"Shahi Dawat",e:"Menu & Quotation"},{c:1,s:"Our Menu",t:"Biryani · Pulao · Qorma",e:"Karhai, Haleem and Desserts"},{c:2,s:"Easy Ordering",t:"Create Your Own Quotation",e:"Choose items · See the total · Save it"}];
@@ -524,7 +524,7 @@ let spy=0;
 addEventListener("scroll",()=>{
   if(spy)return;spy=requestAnimationFrame(()=>{spy=0;
     let cur=0;CATS.forEach((c,i)=>{const s=$("sec"+i);if(s&&s.getBoundingClientRect().top<=170)cur=i});
-    if(CATS[cur]&&CATS[cur]!=cat){cat=CATS[cur];document.querySelectorAll(".ci").forEach((b,i)=>b.classList.toggle("on",i==cur));$("curc").textContent=cat;const a=document.querySelector(".ci.on"),strip=$("cats");if(a&&strip){const r=a.getBoundingClientRect(),sr=strip.getBoundingClientRect();strip.scrollTo({left:strip.scrollLeft+r.left-sr.left-(strip.clientWidth-r.width)/2,behavior:"smooth"})}}
+    if(CATS[cur]&&CATS[cur]!=cat){cat=CATS[cur];document.querySelectorAll(".ci").forEach((b,i)=>b.classList.toggle("on",i==cur));const currentCategoryLabel=$("curc");if(currentCategoryLabel)currentCategoryLabel.textContent=cat;const a=document.querySelector(".ci.on"),strip=$("cats");if(a&&strip){const r=a.getBoundingClientRect(),sr=strip.getBoundingClientRect();strip.scrollTo({left:strip.scrollLeft+r.left-sr.left-(strip.clientWidth-r.width)/2,behavior:"smooth"})}}
   })},{passive:true});
 function setQ(id,v){
   v=Math.round(parseFloat(v)*100)/100;
