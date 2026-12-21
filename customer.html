@@ -139,32 +139,9 @@ label.f b{color:var(--err)}
 #cap .paper{font-size:15px;border:0;border-radius:0;padding:26px}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:22px;z-index:99;font-size:14px;max-width:90%}
 
-/* Optional 3D chef and dish-to-cart animation. Toggle with the chef badge. */
-#bph-chef-stage{position:fixed;right:clamp(4px,1.5vw,14px);bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:29;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
-#bph-chef-stage img{display:block;width:clamp(88px,11vw,140px);height:auto;max-height:22vh;object-fit:contain;background:transparent;filter:drop-shadow(0 2px 4px #0004);animation:bph-original-chef-float 2.2s ease-in-out infinite;transform-origin:50% 90%}@keyframes bph-original-chef-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}@media(prefers-reduced-motion:reduce){#bph-chef-stage img{animation:none}}
-#bph-effects-switch{pointer-events:auto;border:1px solid var(--gold);background:var(--cr);color:#fff;border-radius:18px;padding:5px 9px;font:600 10px Poppins,sans-serif;box-shadow:var(--sh);cursor:pointer}
-body.bph-effects-off #bph-chef-stage{display:none}
-.bph-food-fly{position:fixed;z-index:85;display:flex;align-items:center;gap:0;pointer-events:none;filter:drop-shadow(0 2px 4px #0005)}
-.bph-food-fly img{width:clamp(48px,6vw,72px);height:auto;object-fit:contain;background:transparent}
-.bph-food-fly span{font-size:clamp(19px,2.2vw,27px);margin-left:-19px;margin-top:-28px}
-@media(max-width:600px){
-  #bph-chef-stage{right:5px;bottom:calc(66px + env(safe-area-inset-bottom,0px));gap:2px}
-  #bph-chef-stage img{width:clamp(74px,22vw,108px);max-height:18vh}
-  #bph-effects-switch{font-size:9px;padding:3px 7px}
-  .bph-food-fly img{width:clamp(42px,13vw,56px)}
-  .bph-food-fly span{font-size:20px;margin-left:-14px;margin-top:-22px}
-}
-@media(max-width:360px){
-  #bph-chef-stage{right:3px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}
-  #bph-chef-stage img{width:72px;max-height:16vh}
-  #bph-effects-switch{font-size:8px;padding:2px 6px}
-}
-@media(prefers-reduced-motion:reduce){.bph-food-fly{display:none}}
-
 </style>
 </head>
 <body>
-<div id="bph-chef-stage" aria-label="Animated chef cooking"><img src="/assets/bph-chef.svg" alt="3D cartoon chef cooking"><button id="bph-effects-switch" onclick="toggleBphEffects()">Effects: ON</button></div>
 <div class="top"><a class="pillb" href="tel:03112114142">Call 0311-2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div><button class="cartb" onclick="openCart()" aria-label="Cart"><span id="cic"></span><i id="cn"></i></button></div>
 <div class="hero" id="hero"><div class="trk" id="trk"></div><button class="ar l" onclick="slide(-1)" aria-label="Previous">&#8249;</button><button class="ar r" onclick="slide(1)" aria-label="Next">&#8250;</button><div class="dots" id="dots"></div></div>
 <div class="stick"><div class="strip" id="cats"></div><div class="tan"><span id="curc"></span></div></div>
@@ -251,27 +228,7 @@ function setQ(id,v){
   v=Math.round(parseFloat(v)*100)/100;
   const old=Number(cart[id]||0);
   if(!(v>0))delete cart[id];else cart[id]=v;
-  if(v>old)requestAnimationFrame(()=>throwDishToCart(id));
   draw();if($("ov").classList.contains("on")&&view=="cart")openCart();
-}
-function toggleBphEffects(){
-  const off=document.body.classList.toggle("bph-effects-off");
-  const b=$("bph-effects-switch");if(b)b.textContent=off?"Effects: OFF":"Effects: ON";
-}
-function throwDishToCart(id){
-  if(document.body.classList.contains("bph-effects-off"))return;
-  const item=ALL[+id];
-  const card=[...document.querySelectorAll(".card")].find(c=>c.querySelector(".nm")?.textContent===item?.n);
-  const target=$("bar").classList.contains("on")?$("bar").querySelector("button"):$("bar");
-  if(!card||!target)return;
-  const a=card.getBoundingClientRect(),b=target.getBoundingClientRect();
-  const el=document.createElement("div");el.className="bph-food-fly";
-  el.innerHTML='<span>🍛</span>';
-  el.style.left=(a.left+a.width/2-34)+"px";el.style.top=(a.top+a.height/2-34)+"px";
-  document.body.appendChild(el);
-  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
-  el.animate([{transform:"translate(0,0) scale(.75) rotate(-8deg)",opacity:0},{transform:"translate("+dx*.25+"px,"+(dy*.25-45)+"px) scale(1) rotate(8deg)",opacity:1,offset:.35},{transform:"translate("+dx+"px,"+dy+"px) scale(.4) rotate(28deg)",opacity:0}],{duration:950,easing:"cubic-bezier(.2,.75,.25,1)"});
-  setTimeout(()=>el.remove(),1000);
 }
 const lines=()=>Object.keys(cart).map(id=>{const m=ALL[+id];return{...m,q:cart[id],t:m.p*cart[id]}});
 const total=()=>lines().reduce((a,x)=>a+x.t,0);
