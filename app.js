@@ -271,9 +271,9 @@ const fin=()=>{S[kd][k].push(m);L("Item add",(mn?"Menu: ":"Inventory: ")+k+" / "
 
 function exportMenuExcel(){
  if(typeof XLSX==="undefined")return toast("Excel library load nahi hui. Page refresh karke dobara try karein.");
- const rows=[["Category","Item Name","Price","Unit","Emoji"]];
- Object.entries(S.menu||{}).forEach(([cat,items])=>(items||[]).forEach(m=>rows.push([cat,m.n,m.p,m.u,m.e||""])));
- const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:24},{wch:30},{wch:14},{wch:14},{wch:12}];
+ const rows=[["Category","Item Name","Price","Unit"]];
+ Object.entries(S.menu||{}).forEach(([cat,items])=>(items||[]).forEach(m=>rows.push([cat,m.n,m.p,m.u])));
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:24},{wch:30},{wch:14},{wch:14}];
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Menu Items");
  XLSX.writeFile(wb,"Boss-Pakwan-Menu-Items.xlsx");
  toast("Menu Excel export download ho raha hai.");
@@ -289,7 +289,7 @@ function importMenuExcel(input){
    const data=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
    if(!data.length)throw new Error("Excel sheet khaali hai.");
    const norm=s=>String(s??"").trim().toLowerCase().replace(/[ _-]+/g,"");
-   const keyMap={category:["category","cat"],name:["itemname","item","name"],price:["price","rate"],unit:["unit","uom"],emoji:["emoji","icon"]};
+   const keyMap={category:["category","cat"],name:["itemname","item","name"],price:["price","rate"],unit:["unit","uom"]};
    const headers=Object.keys(data[0]);const findKey=k=>headers.find(h=>keyMap[k].includes(norm(h)));
    const cols={};Object.keys(keyMap).forEach(k=>cols[k]=findKey(k));
    if(!cols.category||!cols.name||!cols.price||!cols.unit)throw new Error("Columns lazmi hain: Category, Item Name, Price, Unit. Emoji optional hai.");
@@ -299,7 +299,7 @@ function importMenuExcel(input){
     if(!cat&&!name&&!priceText&&!unit)return;
     const price=Number(priceText.replace(/,/g,""));
     if(!cat||!name||!unit||priceText===""||!Number.isFinite(price)||price<0){errors.push(i+2);return}
-    parsed.push({cat,name,price,unit,emoji:cols.emoji?String(row[cols.emoji]??"").trim():""});
+    parsed.push({cat,name,price,unit});
    });
    if(errors.length)throw new Error("Excel rows "+errors.join(", ")+" mein category/name/unit ya valid price missing/invalid hai. Koi item import nahi hua.");
    if(!parsed.length)throw new Error("Import ke liye valid items nahi mile.");
@@ -308,8 +308,8 @@ function importMenuExcel(input){
    parsed.forEach(x=>{
     if(!S.menu[x.cat]){S.menu[x.cat]=[];summary.categories++}
     const list=S.menu[x.cat],old=list.find(m=>String(m.n).trim().toLowerCase()===x.name.toLowerCase());
-    if(old){old.p=x.price;old.u=x.unit;if(x.emoji)old.e=x.emoji;summary.updated++}
-    else{list.push({n:x.name,p:x.price,u:x.unit,e:x.emoji||"🍽️",img:""});summary.added++}
+    if(old){old.p=x.price;old.u=x.unit;summary.updated++}
+    else{list.push({n:x.name,p:x.price,u:x.unit,e:"🍽️",img:""});summary.added++}
    });
    L("Menu Excel import","Menu items", "",summary.added+" added, "+summary.updated+" updated, "+summary.categories+" categories");
    save();render();toast("Import complete: "+summary.added+" new, "+summary.updated+" updated, "+summary.categories+" new categories.");
