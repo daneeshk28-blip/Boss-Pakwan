@@ -212,7 +212,7 @@ function emRow(kd,k,i){pickEmoji(e=>chI(kd,k,i,"e",e))}
 function chI(kd,k,i,f,v){if(ro())return;const m=I(kd,k,i),old=m[f];if(f=="p"||f=="s")v=+v||0;m[f]=v;const nm={p:"price",s:"stock",u:"unit",e:"emoji",img:"image"}[f];
 L("Item "+nm,(kd=="menu"?"Menu: ":"Inventory: ")+k+" / "+m.n,f=="img"?(old?"image":"none"):old,f=="img"?(v?"new image":"removed"):v);save();if(f!="p"&&f!="s"&&f!="u")render()}
 function itemsAdm(kd){const ks=Object.keys(S[kd]),mn=kd=="menu",fk=mn?"p":"s";
-return`<div class="pnl"><h3>\u{1F4C2} ${mn?"Menu":"Inventory"} Categories</h3>${ks.map(k=>`<span class="chip">${mn?catIc(k):""}${E(k)} (${S[kd][k].length})${mn?catIcBtn(k)+catBgBtn(k):""}<button class="sm o" title="Rename category" data-k="${E(k)}" onclick="renameCat('${kd}',this.dataset.k)">\u{270F}</button><button data-k="${E(k)}" onclick="delCat('${kd}',this.dataset.k)">\u{2715}</button></span>`).join("")}<br><input id="nc" placeholder="New category"> <button class="sm g" onclick="addC('${kd}')">Add Category</button></div>
+return`${mn?`<div class="pnl"><h3>📊 Menu Excel Import / Export</h3><p style="color:var(--mut);margin:4px 0 10px">Excel file mein Category, Item Name, Price, Unit aur Emoji columns rakhein. Import se categories khud ban jayengi; existing item ki image preserve rahegi.</p><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" onclick="exportMenuExcel()">⬇ Export All Menu Items</button><label class="btn" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">⬆ Import Excel File<input type="file" accept=".xlsx,.xls" hidden onchange="importMenuExcel(this)"></label></div><small style="display:block;margin-top:8px;color:var(--mut)">Import existing category + item name ko match karke price/unit/emoji update karega; new items add honge.</small></div>`:""}<div class="pnl"><h3>\u{1F4C2} ${mn?"Menu":"Inventory"} Categories</h3>${ks.map(k=>`<span class="chip">${mn?catIc(k):""}${E(k)} (${S[kd][k].length})${mn?catIcBtn(k)+catBgBtn(k):""}<button class="sm o" title="Rename category" data-k="${E(k)}" onclick="renameCat('${kd}',this.dataset.k)">\u{270F}</button><button data-k="${E(k)}" onclick="delCat('${kd}',this.dataset.k)">\u{2715}</button></span>`).join("")}<br><input id="nc" placeholder="New category"> <button class="sm g" onclick="addC('${kd}')">Add Category</button></div>
 <div class="pnl"><h3>\u{2795} New Item</h3><div class="two"><select id="ic">${ks.map(k=>`<option>${E(k)}</option>`).join("")}</select><input id="in" placeholder="Item name"></div><div class="two" style="margin-top:6px"><select id="iu">${unitOpts()}</select><input id="ip" type="number" placeholder="${mn?"Price (Rs)":"Stock"}"></div><div class="two" style="margin-top:6px"><div style="display:flex;gap:6px"><input id="ie" placeholder="Emoji" maxlength="4"><button class="sm o" onclick="pickEmoji(e=>{$('ie').value=e})">\u{1F600}</button></div><input id="ii" type="file" accept="image/*"></div><button class="btn" onclick="addI('${kd}')">Save Item</button></div>
 ${ks.map(k=>`<div class="pnl"><h3>${E(k)}</h3>${S[kd][k].map((m,i)=>`<div class="ai"><div class="th2" style="${m.img?`background-image:url(${m.img})`:`background:hsl(${hue(m.n)} 60% 45%)`}">${m.img?"":m.e}</div><b>${E(m.n)}</b><button class="sm o" title="Edit item name" data-k="${E(k)}" onclick="renameItem('${kd}',this.dataset.k,${i})">\u{270F} Name</button><input class="emo" value="${E(m.e)}" maxlength="4" data-k="${E(k)}" onchange="chI('${kd}',this.dataset.k,${i},'e',this.value)"><button class="sm o" data-k="${E(k)}" onclick="emRow('${kd}',this.dataset.k,${i})">\u{1F600}</button><select data-k="${E(k)}" onchange="chI('${kd}',this.dataset.k,${i},'u',this.value)">${unitOpts(m.u)}</select><input type="number" style="width:90px" title="${mn?"Price":"Stock"}" value="${m[fk]}" data-k="${E(k)}" onchange="chI('${kd}',this.dataset.k,${i},'${fk}',this.value)"><label class="sm o">\u{1F4F7} ${m.img?"Change":"Upload"}<input type="file" accept="image/*" hidden data-k="${E(k)}" onchange="pic(this.files[0],u=>chI('${kd}',this.dataset.k,${i},'img',u),360)"></label>${m.img?`<button class="sm e" data-k="${E(k)}" onclick="chI('${kd}',this.dataset.k,${i},'img','')">Image \u{2715}</button>`:""}<button class="sm" data-k="${E(k)}" onclick="delItem('${kd}',this.dataset.k,${i})">\u{1F5D1}</button></div>`).join("")||'<div class="empty">No items</div>'}</div>`).join("")}`}
 function renameCat(kd,k){if(ro())return;const v=prompt("New category name:",k);if(v==null)return;const n=v.trim();if(!n||n==k)return;if(Object.prototype.hasOwnProperty.call(S[kd],n))return toast("This category already exists");const entries=Object.entries(S[kd]).map(([key,val])=>[key==k?n:key,val]);S[kd]=Object.fromEntries(entries);if(kd=="menu"){if(S.cat==k)S.cat=n;if(S.catIcons[k]){S.catIcons[n]=S.catIcons[k];delete S.catIcons[k]}if(S.catBg[k]){S.catBg[n]=S.catBg[k];delete S.catBg[k]}}else if(S.icat==k)S.icat=n;L("Category rename",kd=="menu"?"Menu":"Inventory",k,n);save();render()}
@@ -268,6 +268,57 @@ function pic(f,cb,mx,ql,ty){
 }
 function addI(kd){if(ro())return;const n=$("in").value.trim();if(!n)return;const mn=kd=="menu",v=+$("ip").value||0,m={n,e:$("ie").value||(mn?"\u{1F37D}\u{FE0F}":"\u{1F4E6}"),u:$("iu").value,img:""};m[mn?"p":"s"]=v;const k=$("ic").value;
 const fin=()=>{S[kd][k].push(m);L("Item add",(mn?"Menu: ":"Inventory: ")+k+" / "+n,"",v+" "+m.u);save();render()};const f=$("ii").files[0];f?pic(f,u=>{m.img=u;fin()},360):fin()}
+
+function exportMenuExcel(){
+ if(typeof XLSX==="undefined")return toast("Excel library load nahi hui. Page refresh karke dobara try karein.");
+ const rows=[["Category","Item Name","Price","Unit","Emoji"]];
+ Object.entries(S.menu||{}).forEach(([cat,items])=>(items||[]).forEach(m=>rows.push([cat,m.n,m.p,m.u,m.e||""])));
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:24},{wch:30},{wch:14},{wch:14},{wch:12}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Menu Items");
+ XLSX.writeFile(wb,"Boss-Pakwan-Menu-Items.xlsx");
+ toast("Menu Excel export download ho raha hai.");
+}
+function importMenuExcel(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ if(ro()){input.value="";return}
+ if(typeof XLSX==="undefined"){input.value="";return toast("Excel library load nahi hui. Page refresh karke dobara try karein.")}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const wb=XLSX.read(reader.result,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]];
+   const data=XLSX.utils.sheet_to_json(ws,{defval:"",raw:false});
+   if(!data.length)throw new Error("Excel sheet khaali hai.");
+   const norm=s=>String(s??"").trim().toLowerCase().replace(/[ _-]+/g,"");
+   const keyMap={category:["category","cat"],name:["itemname","item","name"],price:["price","rate"],unit:["unit","uom"],emoji:["emoji","icon"]};
+   const headers=Object.keys(data[0]);const findKey=k=>headers.find(h=>keyMap[k].includes(norm(h)));
+   const cols={};Object.keys(keyMap).forEach(k=>cols[k]=findKey(k));
+   if(!cols.category||!cols.name||!cols.price||!cols.unit)throw new Error("Columns lazmi hain: Category, Item Name, Price, Unit. Emoji optional hai.");
+   const parsed=[],errors=[];
+   data.forEach((row,i)=>{
+    const cat=String(row[cols.category]??"").trim(),name=String(row[cols.name]??"").trim(),priceText=String(row[cols.price]??"").trim(),unit=String(row[cols.unit]??"").trim();
+    if(!cat&&!name&&!priceText&&!unit)return;
+    const price=Number(priceText.replace(/,/g,""));
+    if(!cat||!name||!unit||priceText===""||!Number.isFinite(price)||price<0){errors.push(i+2);return}
+    parsed.push({cat,name,price,unit,emoji:cols.emoji?String(row[cols.emoji]??"").trim():""});
+   });
+   if(errors.length)throw new Error("Excel rows "+errors.join(", ")+" mein category/name/unit ya valid price missing/invalid hai. Koi item import nahi hua.");
+   if(!parsed.length)throw new Error("Import ke liye valid items nahi mile.");
+   const duplicate=new Set();for(const x of parsed){const k=x.cat.toLowerCase()+"::"+x.name.toLowerCase();if(duplicate.has(k))throw new Error("Excel mein duplicate item: "+x.cat+" / "+x.name);duplicate.add(k)}
+   const summary={added:0,updated:0,categories:0};
+   parsed.forEach(x=>{
+    if(!S.menu[x.cat]){S.menu[x.cat]=[];summary.categories++}
+    const list=S.menu[x.cat],old=list.find(m=>String(m.n).trim().toLowerCase()===x.name.toLowerCase());
+    if(old){old.p=x.price;old.u=x.unit;if(x.emoji)old.e=x.emoji;summary.updated++}
+    else{list.push({n:x.name,p:x.price,u:x.unit,e:x.emoji||"🍽️",img:""});summary.added++}
+   });
+   L("Menu Excel import","Menu items", "",summary.added+" added, "+summary.updated+" updated, "+summary.categories+" categories");
+   save();render();toast("Import complete: "+summary.added+" new, "+summary.updated+" updated, "+summary.categories+" new categories.");
+  }catch(err){toast(err.message||"Excel import failed.");}
+  finally{input.value=""}
+ };
+ reader.onerror=()=>{input.value="";toast("Excel file read nahi ho saki.")};
+ reader.readAsArrayBuffer(file);
+}
 function usersHTML(){return`<div class="pnl"><h3>\u{1F465} Users</h3>${S.users.map((u,i)=>`<div class="ai"><b>${E(u.u)}</b><select onchange="setRole(${i},this.value)"><option ${u.role=="admin"?"selected":""} value="admin">Admin</option><option ${u.role=="operator"?"selected":""} value="operator">Operator</option></select><input id="pw${i}" placeholder="New password" style="width:130px"><button class="sm g" onclick="setPw(${i})">Password Change</button>${u.u==S.me?"":`<button class="sm" onclick="delUser(${i})">\u{1F5D1}</button>`}</div>`).join("")}</div>
 <div class="pnl"><h3>\u{2795} New User</h3><div class="two"><input id="nun" placeholder="Username"><input id="nup" placeholder="Password"></div><div class="two" style="margin-top:6px"><select id="nur"><option value="operator">Operator (view only)</option><option value="admin">Admin (full access)</option></select><button class="sm g" onclick="addUser()">User Add</button></div></div>`}
 function addUser(){if(ro())return;const u=$("nun").value.trim(),p=$("nup").value;if(!u||!p||S.users.find(x=>x.u==u))return toast("Check username and password");S.users.push({u,p,role:$("nur").value});L("User add","User: "+u,"",$("nur").value);save();render()}
