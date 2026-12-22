@@ -458,10 +458,24 @@ section{scroll-margin-top:175px!important;margin-top:28px!important}
 .callReveal{display:none;position:absolute!important;left:66px!important;top:50%!important;transform:translateY(-50%)!important;background:#f3f5f1!important;color:#183f35!important;text-decoration:none!important;border-radius:10px!important;padding:11px 13px!important;font:600 12px "Poppins",sans-serif!important;white-space:nowrap!important;z-index:5!important}
 .callReveal.show{display:block!important}
 @media(max-width:600px){.phoneToggle{left:8px!important;width:36px!important;height:36px!important}.callReveal{left:50px!important;padding:9px 10px!important;font-size:10px!important}}
+
+/* Larger centered brand; phone contact moved out of header */
+.top{min-height:124px!important;padding:16px 12px!important}
+.top .brand{gap:20px!important}
+.top .brand img{width:88px!important;height:88px!important;min-width:88px!important}
+.top .brand b{font-size:clamp(25px,3vw,34px)!important;line-height:1.12!important}
+.top .brand small{font-size:12px!important;letter-spacing:2.5px!important}
+@media(max-width:600px){
+ .top{min-height:104px!important;padding:12px 8px!important}
+ .top .brand{gap:12px!important}
+ .top .brand img{width:68px!important;height:68px!important;min-width:68px!important}
+ .top .brand b{font-size:clamp(19px,5.4vw,24px)!important}
+ .top .brand small{font-size:9px!important;letter-spacing:1.5px!important}
+}
 </style>
 </head>
 <body>
-<div class="top"><button class="phoneToggle" type="button" aria-label="Show phone number" onclick="toggleCallNumber()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.74a16 16 0 0 0 6 6l1.28-1.28a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg></button><a class="callReveal" id="callReveal" href="tel:03112114142">Call 0311 2114142</a><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div></div>
+<div class="top"><div class="brand"><img id="logo" alt="Logo"><div><b>Boss Pakwan House</b><small>We Sell Flavours</small></div></div></div>
 <div class="hero" id="hero"><div class="trk" id="trk"></div><button class="ar l" onclick="slide(-1)" aria-label="Previous">&#8249;</button><button class="ar r" onclick="slide(1)" aria-label="Next">&#8250;</button><div class="dots" id="dots"></div></div>
 <div class="stick"><button class="catArrow left" type="button" aria-label="Previous categories" onclick="scrollCats(-1)">‹</button><div class="strip" id="cats"></div><button class="catArrow right" type="button" aria-label="Next categories" onclick="scrollCats(1)">›</button></div>
 <div class="srch"><span class="sic" id="sic"></span><input id="q" placeholder="Search items..." oninput="draw()"></div>
