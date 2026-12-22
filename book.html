@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0d0907;min-height:100vh;position:relative;isolation:isolate;}body:before{content:'';position:fixed;inset:0;background:url('/assets/book-back.jpg') center center / cover no-repeat;z-index:-1;pointer-events:none}display:flex;justify-content:center;align-items:center;overflow-x:hidden;font-family:'Playfair Display',Georgia,serif;color:#2c1e16;padding:20px}
+body{background:#0d0907;min-height:100vh;position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;overflow-x:hidden;font-family:'Playfair Display',Georgia,serif;color:#2c1e16;padding:20px}body:before{content:'';position:fixed;inset:0;background:url('/assets/book-back.jpg') center center / cover no-repeat;z-index:-1;pointer-events:none}
 .book{position:relative;width:920px;height:700px;perspective:2200px;transition:transform .7s cubic-bezier(.25,1,.5,1);flex:none;transform:translateX(-230px)}
 .book.open{transform:translateX(0)}
 .page{position:absolute;width:50%;height:100%;top:0;left:50%;transform-origin:left center;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.645,.045,.355,1);border-radius:6px 14px 14px 6px}
